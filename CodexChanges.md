@@ -3996,3 +3996,5 @@ Validation: PR 17 merges all three features and the experimental compatibility e
 | tests/DropdownKeyboard/Program.cs | Reproduce repeated Backspace and offscreen matching, and cover keyboard, mouse, dismissal and the four reported table selectors. |
 
 Focused verification passed 33 assertions, including real FireRed Pokémon, Items, Moves, and Trainers selectors, Quick Goto, and map item template selection on a disposable in-memory copy. Mac Edition moves to 1.0.3 and Core/TOML remains 0.6.1.
+
+Release verification: All 91 Mac groups passed with 25,416 assertions and no skips. The 52 focused Core tests and 871 signed-runtime lifecycle assertions passed. PR 19 was merged and 1.0.3 published. The public archive matches the notarized ZIP and the released 1.0.2 updater detects the new release. See tests/MacPackaging/notarization-1.0.3-verification.json.

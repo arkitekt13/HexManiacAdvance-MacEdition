@@ -592,7 +592,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
          previousCategoryListener?.Dispose();
          DynamicOverworldGraphicsCategories.Update(options.Select((option, i) => new ComboOption(option, i)), selectedIndex);
          LoadDynamicOverworldGraphicsOptions();
-         previousCategoryListener = DynamicOverworldGraphicsCategories.Bind(nameof(FilteringComboOptions.SelectedIndex), (options, args) => LoadDynamicOverworldGraphicsOptions());
+         previousCategoryListener = DynamicOverworldGraphicsCategories.Bind(nameof(FilteringComboOptions.ModelValue), (options, args) => LoadDynamicOverworldGraphicsOptions());
       }
 
       // depending on the selected category, load the sprites
@@ -1153,7 +1153,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
             var content = tutorContent.Value;
             if (content != null && TutorOptions.AllOptions == null) {
                TutorOptions.Update(ComboOption.Convert(element.Model.GetOptions(HardcodeTablesModel.MoveTutors)), TutorNumber);
-               TutorOptions.Bind(nameof(TutorOptions.SelectedIndex), (sender, e) => TutorNumber = TutorOptions.SelectedIndex);
+               TutorOptions.Bind(nameof(TutorOptions.ModelValue), (sender, e) => TutorNumber = TutorOptions.SelectedIndex);
             }
             return tutorContent.Value != null;
          }
@@ -1202,7 +1202,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
                   }
                }
                TradeOptions.Update(ComboOption.Convert(options), TradeIndex);
-               TradeOptions.Bind(nameof(TradeOptions.SelectedIndex), (sender, e) => TradeIndex = TradeOptions.SelectedIndex);
+               TradeOptions.Bind(nameof(TradeOptions.ModelValue), (sender, e) => TradeIndex = TradeOptions.SelectedIndex);
             }
             return tradeContent.Value != null;
          }
@@ -1240,7 +1240,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
             if (content != null && PokemonOptions.AllOptions == null) {
                var options = ComboOption.Convert(element.Model.GetOptions(HardcodeTablesModel.PokemonNameTable));
                PokemonOptions.Update(options, element.Model.ReadMultiByteValue(content.SetWildBattle + 1, 2));
-               PokemonOptions.Bind(nameof(PokemonOptions.SelectedIndex), (sender, e) => {
+               PokemonOptions.Bind(nameof(PokemonOptions.ModelValue), (sender, e) => {
                   element.Model.WriteMultiByteValue(content.Cry + 1, 2, element.Token, PokemonOptions.SelectedIndex);
                   element.Model.WriteMultiByteValue(content.SetWildBattle + 1, 2, element.Token, PokemonOptions.SelectedIndex);
                   foreach (var buffer in content.BufferPokemon) element.Model.WriteMultiByteValue(buffer + 2, 2, element.Token, PokemonOptions.SelectedIndex);
@@ -1249,7 +1249,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
             if (content != null && HoldItemOptions.AllOptions == null) {
                var options = ComboOption.Convert(element.Model.GetOptions(HardcodeTablesModel.ItemsTableName));
                HoldItemOptions.Update(options, element.Model.ReadMultiByteValue(content.SetWildBattle + 4, 2));
-               HoldItemOptions.Bind(nameof(HoldItemOptions.SelectedIndex), (sender, e) => element.Model.WriteMultiByteValue(content.SetWildBattle + 4, 2, element.Token, HoldItemOptions.SelectedIndex));
+               HoldItemOptions.Bind(nameof(HoldItemOptions.ModelValue), (sender, e) => element.Model.WriteMultiByteValue(content.SetWildBattle + 4, 2, element.Token, HoldItemOptions.SelectedIndex));
             }
             return content != null;
          }
@@ -1403,7 +1403,7 @@ show:
          if (spots.Count > 0) {
             BasicItem.Update(ComboOption.Convert(element.Model.GetOptions(HardcodeTablesModel.ItemsTableName)), item);
             foreach (var address in spots.Distinct()) BasicItemAddresses.Add(address);
-            BasicItem.Bind(nameof(BasicItem.SelectedIndex), (sender, e) => {
+            BasicItem.Bind(nameof(BasicItem.ModelValue), (sender, e) => {
                foreach (var address in BasicItemAddresses) element.Model.WriteMultiByteValue(address, 2, Token, sender.SelectedIndex);
             });
          }
@@ -1470,13 +1470,13 @@ show:
          ShowGraphicsAsText = Graphics >= Options.Count;
          objectEvent.Model.TryGetList("FacingOptions", out var list);
          FacingOptions.Update(ComboOption.Convert(list), MoveType);
-         FacingOptions.Bind(nameof(FacingOptions.SelectedIndex), (sender, e) => MoveType = FacingOptions.ModelValue);
+         FacingOptions.Bind(nameof(FacingOptions.ModelValue), (sender, e) => MoveType = FacingOptions.ModelValue);
          foreach (var item in objectEvent.Model.GetOptions(HardcodeTablesModel.TrainerClassNamesTable)) ClassOptions.Add(item);
          ItemOptions.Update(ComboOption.Convert(objectEvent.Model.GetOptions(HardcodeTablesModel.ItemsTableName)), ItemContents);
-         ItemOptions.Bind(nameof(ItemOptions.SelectedIndex), (sender, e) => ItemContents = ItemOptions.ModelValue);
+         ItemOptions.Bind(nameof(ItemOptions.ModelValue), (sender, e) => ItemContents = ItemOptions.ModelValue);
 
          RefreshTrainerOptions();
-         TrainerOptions.Bind(nameof(TrainerOptions.SelectedIndex), (options, args) => {
+         TrainerOptions.Bind(nameof(TrainerOptions.ModelValue), (options, args) => {
             this.eventTemplate.UseTrainerFlag(TrainerOptions.SelectedIndex);
             var trainerContent = EventTemplate.GetTrainerContent(element.Model, this);
             element.Model.WriteMultiByteValue(trainerContent.TrainerIndexAddress, 2, () => element.Token, TrainerOptions.SelectedIndex);

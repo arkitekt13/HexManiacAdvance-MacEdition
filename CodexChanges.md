@@ -3985,3 +3985,14 @@ Release verification for entry 279: The combined 6349173b source passes all 90 M
 | tests/MacPackaging/notarization-1.0.2-verification.json | 1 | Record PR 17 merge/tag, latest release publication, matching public archive checksum and live detection by the actual released 1.0.1 updater. |
 
 Validation: PR 17 merges all three features and the experimental compatibility evidence into avalonia-port at 2088928f. GitHub's latest release is v1.0.2. The 73,120,572-byte public download matches SHA-256 29323a84d0dcf5d156963b5a56484404330fcb6cbbe35f732d34d99f64103602 and passes archive CRC validation. The original released 1.0.1 update-checker assembly recognizes live 1.0.2 metadata; the same detector reports no newer release for 1.0.2. This verifies discovery, not automatic installation or cache invalidation in older installed clients. The published ZIP is Developer ID signed, Apple-notarized and stapled; the installed app and original projects were not replaced. Native Help-menu interaction remains pending while the Mac is locked. Git's existing authentication uploads the release directly; no extension permissions were changed.
+
+## 281 — Fix keyboard input in editor dropdowns for Mac Edition 1.0.3
+
+| File Name | Summary |
+| --- | --- |
+| src/HexManiac.Avalonia/Controls/AngleComboBox.cs | Keep text focus when filtering opens the popup and search the full list for typeahead on list-only dropdowns. |
+| src/HexManiac.Core/ViewModels/Tools/FilteringComboOptions.cs | Keep the highlighted filter match separate from the committed choice and restore the previous choice on dismissal. |
+| src/HexManiac.Core/ViewModels/Map | Apply event and template edits when a choice is committed. |
+| tests/DropdownKeyboard/Program.cs | Reproduce repeated Backspace and offscreen matching, and cover keyboard, mouse, dismissal and the four reported table selectors. |
+
+Focused verification passed 33 assertions, including real FireRed Pokémon, Items, Moves, and Trainers selectors, Quick Goto, and map item template selection on a disposable in-memory copy. Mac Edition moves to 1.0.3 and Core/TOML remains 0.6.1.

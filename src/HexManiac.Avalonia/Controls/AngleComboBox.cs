@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -139,6 +141,8 @@ public class AngleComboBox : ComboBox {
    private TextBox editableTextBox;
    private int itemsGeneration;
    private bool filterSubscriptionsAllowed;
+   private string searchPrefix = string.Empty;
+   private long lastSearchInput;
 
    // Optional one-way model index, unaffected by transient selection coercion when
    // an event panel swaps option objects. Ordinary/filterable combos keep their bindings.
@@ -152,6 +156,8 @@ public class AngleComboBox : ComboBox {
 
    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
       base.OnPropertyChanged(change);
+      if (change.Property == ItemsSourceProperty || change.Property == IsDropDownOpenProperty)
+         searchPrefix = string.Empty;
       if (change.Property != ItemsSourceProperty && change.Property != BoundSelectionIndexProperty) return;
       RestoreBoundSelection();
    }
@@ -168,6 +174,56 @@ public class AngleComboBox : ComboBox {
       });
    }
 
+   private bool CanEditText => DataContext is FilteringComboOptions { CanFilter: true };
+
+   protected override void PrepareContainerForItemOverride(Control container, object item, int index) {
+      base.PrepareContainerForItemOverride(container, item, index);
+      if (CanEditText) container.SetCurrentValue(FocusableProperty, false);
+   }
+
+   protected override void ClearContainerForItemOverride(Control container) {
+      if (container is ComboBoxItem) container.ClearValue(FocusableProperty);
+      base.ClearContainerForItemOverride(container);
+   }
+
+   protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+      if (!e.Handled && CanEditText && IsDropDownOpen && e.InitialPressMouseButton == MouseButton.Left &&
+          GetContainerFromEventSource(e.Source) is ComboBoxItem row && IndexFromContainer(row) is int index && index >= 0) {
+         ((FilteringComboOptions)DataContext).SelectedIndex = index;
+         e.Handled = true;
+      }
+      base.OnPointerReleased(e);
+   }
+
+   protected override void OnTextInput(TextInputEventArgs e) {
+      if (e.Handled || CanEditText || !IsTextSearchEnabled || string.IsNullOrWhiteSpace(e.Text)) {
+         base.OnTextInput(e);
+         return;
+      }
+
+      // Avalonia searches only realized rows. Look through the source while keeping
+      // the popup virtualized, and let ComboBox scroll to the chosen row.
+      var now = Environment.TickCount64;
+      var prefix = now - lastSearchInput < 800 ? searchPrefix + e.Text : e.Text;
+      lastSearchInput = now;
+      int Find(string term) {
+         for (int i = 0; i < ItemsView.Count; i++) {
+            var container = ContainerFromIndex(i);
+            var label = (container == null ? null : TextSearch.GetText(container)) ?? ItemsView[i]?.ToString();
+            if (label?.StartsWith(term, StringComparison.OrdinalIgnoreCase) == true) return i;
+         }
+         return -1;
+      }
+      var match = Find(prefix);
+      if (match < 0 && prefix != e.Text) {
+         prefix = e.Text;
+         match = Find(prefix);
+      }
+      searchPrefix = prefix;
+      if (match >= 0) SetCurrentValue(SelectedIndexProperty, match);
+      e.Handled = true;
+   }
+
    /// <summary>
    /// WPF wired these bindings in the DataContextChanged handler because a FilteringComboOptions
    /// drives the control entirely from its own properties - every call site just sets DataContext.
@@ -178,6 +234,9 @@ public class AngleComboBox : ComboBox {
       AttachedToVisualTree += (_, _) => { filterSubscriptionsAllowed = true; BindFilterObserver(); RestoreBoundSelection(); };
       DetachedFromVisualTree += (_, _) => { filterSubscriptionsAllowed = false; itemsGeneration++; BindFilterObserver(); };
       AddHandler(KeyDownEvent, KeyDownToViewModel, RoutingStrategies.Tunnel);
+      DropDownOpened += (_, _) => {
+         if (CanEditText && IsKeyboardFocusWithin) editableTextBox?.Focus();
+      };
       PointerEntered += (sender, e) => UpdateOverflow();
    }
 
@@ -219,15 +278,7 @@ public class AngleComboBox : ComboBox {
       if (e.PropertyName == nameof(FilteringComboOptions.SelectedIndex)) {
          SetCurrentValue(SelectedIndexProperty, subscribed.SelectedIndex);
       }
-      if (e.PropertyName != nameof(FilteringComboOptions.DisplayText)) return;
-      ClearSelection();
-   }
 
-   /// WPF put the caret at the end of the text so typing appends instead of replacing.
-   private void ClearSelection() {
-      if (editableTextBox == null) return;
-      editableTextBox.SelectionStart = editableTextBox.SelectionStart + editableTextBox.SelectionEnd - editableTextBox.SelectionStart;
-      editableTextBox.SelectionEnd = editableTextBox.SelectionStart;
    }
 
    /// WPF measured the editable text box's extent against its viewport; Avalonia exposes neither,
@@ -242,6 +293,10 @@ public class AngleComboBox : ComboBox {
          if (e.Key == Key.Up) vm.SelectUp();
          if (e.Key == Key.Down) vm.SelectDown();
          if (e.Key == Key.Enter) vm.SelectConfirm();
+         if (e.Key == Key.Escape && vm.DropDownIsOpen) {
+            vm.DropDownIsOpen = false;
+            e.Handled = true;
+         }
          if (e.Key.IsAny(Key.Up, Key.Down, Key.Enter)) e.Handled = true;
       }
       if (DataContext is not IndexComboBoxViewModel viewModel) return;

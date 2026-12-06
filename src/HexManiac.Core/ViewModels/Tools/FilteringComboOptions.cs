@@ -33,67 +33,47 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Tools {
       public bool CanFilter => AllOptions?.All(option => option.DisplayAsText) ?? false;
 
       // direct-editing the text updates the filter / opens the dropdown
-      private string displayText;
+      private string displayText, unlistedSelectionText;
       public string DisplayText {
          get => displayText;
          set {
-            if (interactionType != InteractionType.None) return;
+            if (interactionType != InteractionType.None || AllOptions == null || displayText == value) return;
             interactionType = InteractionType.Text;
             dropDownIsOpen = true;
-            displayText = value;
+            displayText = value ?? string.Empty;
             FilteredOptions = new(AllOptions.Where(option => option.Text.MatchesPartial(displayText)).OrderBy(option => option.Text.SkipCount(displayText)));
-            selectedIndex = 0;
-            NotifyPropertiesChanged(nameof(FilteredOptions), nameof(SelectedIndex), nameof(DisplayText), nameof(DropDownIsOpen), nameof(ModelValue));
+            selectedIndex = FilteredOptions.Count == 0 ? -1 : 0;
+            NotifyPropertiesChanged(nameof(FilteredOptions), nameof(SelectedIndex), nameof(DropDownIsOpen));
             interactionType = InteractionType.None;
          }
       }
 
-      // direct-editing the selected index clears the filter
-      private int selectedIndex;
+      private int selectedIndex, committedIndex;
       public int SelectedIndex {
          get => selectedIndex;
          set {
-            if (interactionType != InteractionType.None) return;
-            if (selectedIndex < 0 || selectedIndex >= FilteredOptions.Count) return;
-            interactionType = InteractionType.DropDown;
-            selectedIndex = value;
-            dropDownIsOpen = false;
-            if (!ClearFilter()) {
-               displayText = AllOptions[selectedIndex].Text;
-               NotifyPropertiesChanged(nameof(SelectedIndex), nameof(DisplayText), nameof(DropDownIsOpen), nameof(ModelValue));
-            }
-            interactionType = InteractionType.None;
+            if (interactionType != InteractionType.None || !value.InRange(0, FilteredOptions.Count)) return;
+            CompleteSelection(value);
          }
       }
 
-      public int ModelValue {
-         get {
-            if (FilteredOptions.Count <= selectedIndex) return 0;
-            return FilteredOptions[selectedIndex].Index;
-         }
-      }
+      public int ModelValue => AllOptions != null && committedIndex.InRange(0, AllOptions.Count) ? AllOptions[committedIndex].Index : 0;
 
-      // direct-closing the drop-down clears the filter
       private bool dropDownIsOpen;
       public bool DropDownIsOpen {
          get => dropDownIsOpen;
          set {
-            if (interactionType != InteractionType.None) return;
-            interactionType = InteractionType.DropDown;
-            dropDownIsOpen = value;
-            if (!value) {
-               ClearFilter();
-            } else {
-               NotifyPropertyChanged(nameof(DropDownIsOpen));
-            }
-            interactionType = InteractionType.None;
+            if (interactionType != InteractionType.None || dropDownIsOpen == value) return;
+            if (!value) { CompleteSelection(-1); return; }
+            dropDownIsOpen = true;
+            NotifyPropertyChanged(nameof(DropDownIsOpen));
          }
       }
 
       public void Update(IEnumerable<ComboOption> options, int selection) {
          if (interactionType != InteractionType.None) return;
          interactionType = InteractionType.Update;
-         bool notifyOptions = false, notifyDropOpen = false;
+         bool notifyOptions = false;
 
          // warning: this might be a performance sink. It might be faster to replace elements, rather than replacing the full collection.
          if (AllOptions == null || !AllOptions.SequenceEqual(options, OptionComparer.Instance)) {
@@ -106,15 +86,15 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Tools {
             return;
          }
 
-         selectedIndex = selection;
-         if (!selectedIndex.InRange(0, AllOptions.Count)) selectedIndex = -1;
-         notifyDropOpen = !dropDownIsOpen;
+         if (!FilteredOptions.SequenceEqual(AllOptions)) { FilteredOptions = new(AllOptions); notifyOptions = true; }
+         committedIndex = selectedIndex = selection.InRange(0, AllOptions.Count) ? selection : -1;
          dropDownIsOpen = false;
-         displayText = selectedIndex >= 0 ? AllOptions[selectedIndex].Text : selection.ToString();
+         unlistedSelectionText = selection.ToString();
+         displayText = selectedIndex >= 0 ? AllOptions[selectedIndex].Text : unlistedSelectionText;
 
          if (notifyOptions) NotifyPropertiesChanged(nameof(CanFilter), nameof(AllOptions), nameof(FilteredOptions));
          NotifyPropertiesChanged(nameof(SelectedIndex), nameof(DisplayText), nameof(ModelValue));
-         if (notifyDropOpen) NotifyPropertyChanged(nameof(DropDownIsOpen));
+         NotifyPropertyChanged(nameof(DropDownIsOpen));
          interactionType = InteractionType.None;
       }
 
@@ -124,39 +104,33 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Tools {
 
       public void SelectDown() => SelectMove(1);
 
-      public void SelectConfirm() {
-         interactionType = InteractionType.DropDown;
-
-         dropDownIsOpen = false;
-         ClearFilter();
-
-         interactionType = InteractionType.None;
-      }
+      public void SelectConfirm() => CompleteSelection(selectedIndex);
 
       private void SelectMove(int direction) {
-         if (interactionType != InteractionType.None) return;
-         if (FilteredOptions.Count == 0) return;
+         if (interactionType != InteractionType.None || FilteredOptions.Count == 0) return;
+         var next = (selectedIndex + direction).LimitToRange(0, FilteredOptions.Count - 1);
+         if (!dropDownIsOpen) { CompleteSelection(next); return; }
          interactionType = InteractionType.DropDown;
-
-         selectedIndex = (selectedIndex + direction).LimitToRange(0, FilteredOptions.Count - 1);
+         selectedIndex = next;
          NotifyPropertyChanged(nameof(SelectedIndex));
-         if (!dropDownIsOpen) {
-            displayText = FilteredOptions[selectedIndex].Text;
-            NotifyPropertyChanged(nameof(DisplayText));
-         }
-         NotifyPropertyChanged(nameof(ModelValue));
-
          interactionType = InteractionType.None;
       }
 
-      private bool ClearFilter() {
-         if (FilteredOptions.SequenceEqual(AllOptions)) return false;
-         var selectedOption = FilteredOptions.Count == 0 ? 0 : FilteredOptions[selectedIndex.LimitToRange(0, FilteredOptions.Count - 1)].Index;
-         FilteredOptions = new(AllOptions);
-         selectedIndex = AllOptions.IndexOf(AllOptions.Single(option => option.Index == selectedOption));
-         displayText = AllOptions[selectedIndex].Text;
-         NotifyPropertiesChanged(nameof(FilteredOptions), nameof(SelectedIndex), nameof(DisplayText), nameof(DropDownIsOpen), nameof(ModelValue));
-         return true;
+      private void CompleteSelection(int index) {
+         if (interactionType != InteractionType.None || AllOptions == null) return;
+         interactionType = InteractionType.DropDown;
+         var previous = committedIndex;
+         if (index.InRange(0, FilteredOptions.Count)) committedIndex = AllOptions.IndexOf(FilteredOptions[index]);
+         dropDownIsOpen = false;
+         var changedOptions = !FilteredOptions.SequenceEqual(AllOptions);
+         if (changedOptions) FilteredOptions = new(AllOptions);
+         selectedIndex = committedIndex;
+         if (selectedIndex >= 0) displayText = AllOptions[selectedIndex].Text;
+         else displayText = unlistedSelectionText;
+         if (changedOptions) NotifyPropertyChanged(nameof(FilteredOptions));
+         NotifyPropertiesChanged(nameof(SelectedIndex), nameof(DisplayText), nameof(DropDownIsOpen));
+         if (previous != committedIndex) NotifyPropertyChanged(nameof(ModelValue));
+         interactionType = InteractionType.None;
       }
 
       #endregion

@@ -3995,4 +3995,4 @@ Validation: PR 17 merges all three features and the experimental compatibility e
 | src/HexManiac.Core/ViewModels/Map | Apply event and template edits when a choice is committed. |
 | tests/DropdownKeyboard/Program.cs | Reproduce repeated Backspace and offscreen matching, and cover keyboard, mouse, dismissal and the four reported table selectors. |
 
-Focused verification passed 29 assertions, including real FireRed Pokémon, Items, Moves, and Trainers selectors on a disposable in-memory copy. Mac Edition moves to 1.0.3 and Core/TOML remains 0.6.1.
+Focused verification passed 33 assertions, including real FireRed Pokémon, Items, Moves, and Trainers selectors, Quick Goto, and map item template selection on a disposable in-memory copy. Mac Edition moves to 1.0.3 and Core/TOML remains 0.6.1.

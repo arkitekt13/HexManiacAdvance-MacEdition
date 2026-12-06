@@ -102,5 +102,29 @@ if (args.Length == 1) {
    }
    Check(view.Model.RawData.SequenceEqual(rom) && view.ChangeHistory.IsSaved, "Table filtering and cancellation preserve the ROM and saved state.");
    tableWindow.Close();
+   var map = view.MapEditor;
+   Check(map.IsValidState, "Real map editor loads.");
+   map.NavigateTo(3, 0, 10, 10);
+   var mapTab = new MapTab { DataContext = map };
+   tableWindow = new Window { Width = 1440, Height = 1000, Content = mapTab };
+   tableWindow.Show(); LayoutTable();
+   var quick = mapTab.GetVisualDescendants().OfType<AngleComboBox>()
+      .Single(c => ReferenceEquals(c.ItemsSource, map.PrimaryMap.SortedAvailableNames));
+   quick.Focus(); quick.IsDropDownOpen = true; LayoutTable();
+   tableWindow.KeyTextInput("c"); LayoutTable();
+   Check(map.PrimaryMap.SortedAvailableNames[quick.SelectedIndex].StartsWith("c", StringComparison.OrdinalIgnoreCase), "Quick Goto receives the typed letter.");
+   quick.IsDropDownOpen = false; LayoutTable();
+   map.Templates.SelectedTemplate = HavenSoft.HexManiac.Core.ViewModels.Map.TemplateType.Item;
+   map.ShowTemplateSettings = true; LayoutTable();
+   var template = mapTab.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Popup>()
+      .Single(p => p.IsOpen && ReferenceEquals(p.DataContext, map.Templates));
+   var item = template.Child.GetVisualDescendants().OfType<AngleComboBox>()
+      .Single(c => ReferenceEquals(c.ItemsSource, map.Templates.ItemOptions));
+   item.Focus(); item.IsDropDownOpen = true; LayoutTable();
+   var popupTop = TopLevel.GetTopLevel(item);
+   popupTop.KeyTextInput("m"); LayoutTable();
+   Check(map.Templates.ItemOptions[map.Templates.ItemID].StartsWith("m", StringComparison.OrdinalIgnoreCase), "Item template receives the typed letter through the popup.");
+   Check(view.Model.RawData.SequenceEqual(rom) && view.ChangeHistory.IsSaved, "Quick Goto and choosing a template item preserve ROM and saved state.");
+   tableWindow.Close();
 }
 Console.WriteLine($"CHECKS_PASSED:{checks}");

@@ -1,6 +1,14 @@
+# Mac Edition 1.0.3
+
+The Apple Silicon release fixes editable dropdown focus across tables and letter jumping to offscreen options in Quick Goto and other editor lists.
+
+[Download 1.0.3](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.3) · [1.0.3 dropdown repair notes](docs/RELEASE_NOTES_1.0.3.md)
+
+---
+
 # Mac Edition 1.0.2
 
-The current release is **Mac Edition 1.0.2 for Apple Silicon**, Developer ID signed and Apple-notarized.
+**Mac Edition 1.0.2 for Apple Silicon** Developer ID signed and Apple-notarized.
 It adds an immediate Help update check, restores selected blockset labels on existing/new maps,
 and separates vanilla Ikarus from an exact-base **SCADE (Experimental)** upgrade with matching metadata.
 All earlier Mac Edition features and the 1.0.1 crash repair remain included.

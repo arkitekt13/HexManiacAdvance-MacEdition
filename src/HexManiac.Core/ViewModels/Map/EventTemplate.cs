@@ -69,7 +69,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
          HMObjectOptions.Add("Cut Tree");
          HMObjectOptions.Add("Smash Rock");
          HMObjectOptions.Add("Strength Boulder");
-         TrainerOptions.Bind(nameof(TrainerOptions.SelectedIndex), (options, args) => {
+         TrainerOptions.Bind(nameof(TrainerOptions.ModelValue), (options, args) => {
             var targetSprite = model.GetTableModel(HardcodeTablesModel.TrainerTableName)[TrainerOptions.SelectedIndex].GetValue("sprite");
             foreach (var key in TrainerPreferences.Keys) {
                if (TrainerPreferences[key].Sprite != targetSprite) continue;

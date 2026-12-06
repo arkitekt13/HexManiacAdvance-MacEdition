@@ -433,7 +433,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Map {
          images = new CanvasPixelViewModel[8];
          indexForTileImage = new Dictionary<IPixelViewModel, int>();
          if (listSource.TryGetList("MapAttributeBehaviors", out var behaviors)) BehaviorOptions.Update(behaviors.Select((behavior, i) => new ComboOption(behavior, i)), behavior);
-         BehaviorOptions.Bind(nameof(BehaviorOptions.SelectedIndex), (obj, e) => Behavior = BehaviorOptions.SelectedIndex);
+         BehaviorOptions.Bind(nameof(BehaviorOptions.ModelValue), (obj, e) => Behavior = BehaviorOptions.SelectedIndex);
          if (listSource.TryGetList("MapLayerOptions", out var layer)) layer.ForEach(LayerOptions.Add);
          if (listSource.TryGetList("MapTerrainOptions", out var terrain)) terrain.ForEach(TerrainOptions.Add);
          if (listSource.TryGetList("MapEncounterOptions", out var encounters)) encounters.ForEach(EncounterOptions.Add);

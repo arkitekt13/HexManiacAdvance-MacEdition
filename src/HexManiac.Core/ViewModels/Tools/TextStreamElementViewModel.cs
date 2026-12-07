@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 namespace HavenSoft.HexManiac.Core.ViewModels.Tools {
    public class TextStreamElementViewModel : StreamElementViewModel {
+      public bool UsesProseLayout => RunFormat == PCSRun.SharedFormatString;
+
       string content;
       public string Content {
          get => content;
@@ -84,6 +86,9 @@ namespace HavenSoft.HexManiac.Core.ViewModels.Tools {
          if (GetType() != other.GetType()) return false;
          if (!(other is TextStreamElementViewModel stream)) return false;
          Start = other.Start;
+         var usedProseLayout = UsesProseLayout;
+         RunFormat = stream.RunFormat;
+         if (UsesProseLayout != usedProseLayout) NotifyPropertyChanged(nameof(UsesProseLayout));
          TryUpdate(ref content, stream.content, nameof(Content));
          ElementContent.Content = Content;
          NotifyPropertyChanged(nameof(Visualizations));

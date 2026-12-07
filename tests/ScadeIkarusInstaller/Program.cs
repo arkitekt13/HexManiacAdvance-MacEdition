@@ -11,6 +11,7 @@ using HavenSoft.HexManiac.AvaloniaUI.Project;
 using HavenSoft.HexManiac.AvaloniaUI.Windows;
 using HavenSoft.HexManiac.Core;
 using HavenSoft.HexManiac.Core.Models;
+using HavenSoft.HexManiac.Core.Models.Runs;
 using HavenSoft.HexManiac.Core.ViewModels;
 using HavenSoft.HexManiac.Review;
 
@@ -41,7 +42,7 @@ var bundled = ScadeIkarusPackage.Load(ScadeIkarusPackage.DefaultDirectory,out va
 Check(bundled != null,"bundled package verifies: " + reason);
 var supplied = new StoredMetadata(File.ReadAllLines(Path.Combine(ScadeIkarusPackage.DefaultDirectory,"Ikarus-SCADE.toml")));
 var scadeMetadata = new StoredMetadata(File.ReadAllLines(Path.Combine(ScadePackage.DefaultDirectory,"SCADE.toml")));
-Check(supplied.NamedAnchors.Count == 639 && supplied.Lists.Count == 79,"matching metadata contains full definition set");
+Check(supplied.NamedAnchors.Count == 642 && supplied.Lists.Count == 79,"matching metadata contains full definition set");
 Check(scadeMetadata.NamedAnchors.All(a=>supplied.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"all original SCADE anchor addresses and formats retained");
 Check(File.ReadAllText(Path.Combine(ScadeIkarusPackage.DefaultDirectory,"Ikarus-SCADE.toml")).Replace("\r\n","\n").StartsWith(File.ReadAllText(Path.Combine(ScadePackage.DefaultDirectory,"SCADE.toml")).Replace("\r\n","\n")),"every original metadata line retained before appended relocation definitions");
 Check(bundled.Credits.Contains("ShinyMiner") && bundled.Credits.Contains("Ikarus"),"both creators credited");
@@ -160,24 +161,47 @@ try {
    Save=file=>{File.WriteAllBytes(file.Name,file.Contents);return true;},
    SaveMetadata=(name,lines)=>{File.WriteAllLines(Path.ChangeExtension(name,".toml"),lines);return true;}
   };
+  var dexTables = new[] {
+   ("formcategories", 0x1A82CDC, 24, 8), ("formdescriptions", 0x1A82DA4, 102, 8),
+   ("formdimensions", 0x12725E0, 125, 6), ("stats", 0x1A830DC, 1026, 36),
+  };
+  void CheckDexTables(ViewPort view) {
+   foreach (var (name, address, rows, stride) in dexTables) {
+    var anchor = view.Model.GetAddressFromAnchor(new NoDataChangeDeltaModel(), -1, "data.pokedex." + name);
+    var table = view.Model.GetNextRun(address) as ITableRun;
+    Check(anchor == address && table?.Start == address && table.ElementCount == rows && table.ElementLength == stride, name + " uses the verified table layout");
+   }
+   var dex = (ITableRun)view.Model.GetNextRun(0x1A830DC);
+   var secondDescription = dex.ElementContent.Single(element => element.Name == "unusedDescription");
+   Check(secondDescription.Type == ElementContentType.Pointer && secondDescription.IsUnused(), "second description remains a tracked pointer hidden by the table editor");
+  }
   var realEditor=new EditorViewModel(realFs,InstantDispatch.Instance);
-  var freshView=realEditor.OpenFileAsync(new LoadedFile(Path.Combine(root,"Fresh.gba"),fresh)).GetAwaiter().GetResult();Wait(freshView);
+  var freshPath = Path.Combine(root, "Fresh.gba");
+  scade.SaveNewCopy(freshPath, fresh);
+  var freshView=realEditor.OpenFileAsync(new LoadedFile(freshPath,fresh)).GetAwaiter().GetResult();Wait(freshView);
+  CheckDexTables(freshView);
   Check(IkarusUpgrade.DisabledReason(freshView)!=null && bundled.DisabledReason(freshView)==null,"fresh SCADE enables only compatible route");
   Application.Current.Resources["FileSystem"]=realFs;
   var realWindow=new MainWindow {FileSystem=realFs,Editor=realEditor};realWindow.Show();Dispatcher.UIThread.RunJobs();
   Check(Items(NativeMenu.GetMenu(realWindow)).Single(i=>Equals(i.Header,ScadeIkarusPackage.Title+"…")).IsEnabled,"native experimental menu enabled for real fresh base");
   Check(!Items(NativeMenu.GetMenu(realWindow)).Single(i=>Equals(i.Header,"Ikarus Visual Upgrade — Vanilla FireRed…")).IsEnabled,"native vanilla menu disabled for expanded SCADE");
   var realView=realEditor.OpenFileAsync(new LoadedFile(realPath,File.ReadAllBytes(realPath))).GetAwaiter().GetResult();Wait(realView);
+  CheckDexTables(realView);
   var initial=realView.Model.ExportMetadata(null,realEditor.Singletons.MetadataInfo);
-  Check(supplied.NamedAnchors.All(a=>initial.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"all 639 definitions survive normal real-ROM opening");
+  Check(supplied.NamedAnchors.All(a=>initial.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"all 642 definitions survive normal real-ROM opening");
   Check(File.ReadAllBytes(Path.ChangeExtension(realPath,".toml")).SequenceEqual(File.ReadAllBytes(Path.Combine(ScadeIkarusPackage.DefaultDirectory,"Ikarus-SCADE.toml"))),"real initial TOML never regenerated");
-  realView.ChangeHistory.CurrentChange.ChangeData(realView.Model,0x700000,(byte)(realView.Model[0x700000]^1));realView.ChangeHistory.ChangeCompleted();realView.Save.Execute(realFs);
+  const int formHeight = 0x12725E2;
+  realView.Model.WriteMultiByteValue(formHeight, 2, realView.ChangeHistory.CurrentChange, 123);
+  realView.ChangeHistory.ChangeCompleted();realView.Save.Execute(realFs);
   var saved=new StoredMetadata(File.ReadAllLines(Path.ChangeExtension(realPath,".toml")));
-  Check(supplied.NamedAnchors.All(a=>saved.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"real Save retains all 639 definitions");
+  Check(supplied.NamedAnchors.All(a=>saved.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"real Save retains all 642 definitions");
   realWindow.Editor=null;realWindow.Close();realEditor.CloseAll.Execute(realFs);
   realView=realEditor.OpenFileAsync(new LoadedFile(realPath,File.ReadAllBytes(realPath))).GetAwaiter().GetResult();Wait(realView);
+  CheckDexTables(realView);
   Check(supplied.NamedAnchors.All(a=>realView.Model.GetAddressFromAnchor(new NoDataChangeDeltaModel(),-1,a.Name)==a.Address),"all real definitions reopen at correct addresses");
-  Check(realView.Model[0x700000]==(byte)(corrected[0x700000]^1),"real saved edit persists");
+  Check(realView.Model.ReadMultiByteValue(formHeight, 2) == 123, "real saved form height persists");
+  Check(realView.Model.RawData.AsSpan(0, formHeight).SequenceEqual(corrected.AsSpan(0, formHeight)) &&
+   realView.Model.RawData.AsSpan(formHeight + 2).SequenceEqual(corrected.AsSpan(formHeight + 2)), "form-height save leaves the remaining ROM bytes intact");
   Check(Hash(fresh)==freshBefore && Hash(File.ReadAllBytes(args[1]))==originalHash,"real source bytes and original file unchanged");
   realEditor.CloseAll.Execute(realFs);
  }

@@ -43,6 +43,17 @@
       <Style Selector="Button.toolHeader.activeTool">
          <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
       </Style>
+      <Style Selector="TextBox.proseStream">
+         <Setter Property="MinHeight" Value="72" />
+         <Setter Property="MaxHeight" Value="192" />
+         <Setter Property="TextWrapping" Value="Wrap" />
+         <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+      </Style>
+      <Style Selector="TextBox.proseStream /template/ TextPresenter#PART_TextPresenter">
+         <Setter Property="Margin" Value="6,4" />
+      </Style>
    </UserControl.Styles>
 
    <DockPanel>
@@ -563,6 +574,7 @@
                                                       instead, as they do everywhere else.
                                                    -->
                                                    <TextBox Name="StreamTextBox" UndoLimit="0" Text="{Binding Content, Mode=TwoWay}"
+                                                      Classes.proseStream="{Binding UsesProseLayout}"
                                                       GotFocus="HandleStreamKeyboardFocus"
                                                       Background="Transparent"
                                                       VerticalAlignment="Top"

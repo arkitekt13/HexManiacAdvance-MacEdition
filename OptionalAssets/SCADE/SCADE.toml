@@ -945,8 +945,26 @@ DefaultHash = ''''''
 [[NamedAnchors]]
 Name = '''data.pokedex.stats'''
 Address = 0x1A830DC
-Format = '''[species""12 height: heightInches|=height÷.254 weight: weightLbs|=weight÷4.536 description1<""> description2<""> unused: pokemonScale: pokemonOffset:|z trainerScale: trainerOffset:|z unused:]1026'''
+Format = '''[species""12 height: heightInches|=height÷.254 weight: weightLbs|=weight÷4.536 description1<""> unusedDescription<""> unused: pokemonScale: pokemonOffset:|z trainerScale: trainerOffset:|z unused:]1026'''
 DefaultHash = '''C6A5A4E0'''
+
+[[NamedAnchors]]
+Name = '''data.pokedex.formcategories'''
+Address = 0x1A82CDC
+Format = '''[species:data.pokemon.names unused: category<"">]24'''
+DefaultHash = ''''''
+
+[[NamedAnchors]]
+Name = '''data.pokedex.formdescriptions'''
+Address = 0x1A82DA4
+Format = '''[species:data.pokemon.names unused: description<"">]102'''
+DefaultHash = '''''''
+
+[[NamedAnchors]]
+Name = '''data.pokedex.formdimensions'''
+Address = 0x12725E0
+Format = '''[species:data.pokemon.names height: heightInches|=height÷.254 weight: weightLbs|=weight÷4.536]125'''
+DefaultHash = ''''''
 
 [[NamedAnchors]]
 Name = '''data.pokedex.search.type'''

@@ -16,7 +16,8 @@ dotnet run --project tests/ScadeIkarusInstaller -- --real-rom /absolute/path/to/
 This reads the provided clean base without modifying it, generates fresh SCADE
 and the compatibility output in disposable storage, verifies exact hashes and
 production native menu eligibility, then opens the new named pair normally.
-All 639 anchors must load with unchanged addresses/formats, initial opening must
+All 642 anchors must load with unchanged addresses and formats. The real-ROM test
+also checks the Pokédex tables in both installer outputs. Initial opening must
 leave the supplied TOML byte-identical, and every definition must survive an
 actual edit/Save/reopen. The source byte array and original file are hashed again.
 Temporary files are removed. This does not replace manual gameplay review.

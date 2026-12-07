@@ -20,7 +20,7 @@ public sealed class ScadeIkarusPackage {
    public const string SourceHash = "67c78da450f8631b7c57d92fb9345acd822ac2b3a37efa585656a6f55b15f99c";
    public const string OutputHash = "6e7841faf2a9dff16385f4160ff02c582405098e531b763238de5e06499cc728";
    public const string PatchHash = "32831d272be7f87f28d4b39db90c1cb220387883821b485d73ee7afffaa730ff";
-   public const string TomlHash = "9ae24bede428941f7fe77ed7a252ebc0159795475639c6ed62d88f95aac89e50";
+   public const string TomlHash = "04bd877a5e4c2daffd33ec0605e407ea3441f3b45f3bbc0e1313702c27c5f1a4";
    public const string ExperimentalNotice = "Experimental: automated map, asset and save/reopen checks and a basic emulator test passed. Broader battles, regional animations and progression remain unverified.";
    private const int SourceLength = 32 * 1024 * 1024;
    private sealed class Manifest {

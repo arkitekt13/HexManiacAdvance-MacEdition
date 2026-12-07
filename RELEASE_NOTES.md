@@ -1,3 +1,11 @@
+# Mac Edition 1.0.5
+
+SCADE and SCADE + Ikarus expose alternate Pokédex category labels, descriptions, heights, and weights. The table editor gives descriptions more room and wraps long lines.
+
+[1.0.5 notes](docs/RELEASE_NOTES_1.0.5.md)
+
+---
+
 # Mac Edition 1.0.4
 
 Quick Goto now lets you type a map name prefix and confirm a result. Command-G preserves the first character as its search panel expands.

@@ -42,7 +42,7 @@ var bundled = ScadeIkarusPackage.Load(ScadeIkarusPackage.DefaultDirectory,out va
 Check(bundled != null,"bundled package verifies: " + reason);
 var supplied = new StoredMetadata(File.ReadAllLines(Path.Combine(ScadeIkarusPackage.DefaultDirectory,"Ikarus-SCADE.toml")));
 var scadeMetadata = new StoredMetadata(File.ReadAllLines(Path.Combine(ScadePackage.DefaultDirectory,"SCADE.toml")));
-Check(supplied.NamedAnchors.Count == 642 && supplied.Lists.Count == 79,"matching metadata contains full definition set");
+Check(supplied.NamedAnchors.Count == 643 && supplied.Lists.Count == 79,"matching metadata contains full definition set");
 Check(scadeMetadata.NamedAnchors.All(a=>supplied.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"all original SCADE anchor addresses and formats retained");
 Check(File.ReadAllText(Path.Combine(ScadeIkarusPackage.DefaultDirectory,"Ikarus-SCADE.toml")).Replace("\r\n","\n").StartsWith(File.ReadAllText(Path.Combine(ScadePackage.DefaultDirectory,"SCADE.toml")).Replace("\r\n","\n")),"every original metadata line retained before appended relocation definitions");
 Check(bundled.Credits.Contains("ShinyMiner") && bundled.Credits.Contains("Ikarus"),"both creators credited");
@@ -164,6 +164,7 @@ try {
   var dexTables = new[] {
    ("formcategories", 0x1A82CDC, 24, 8), ("formdescriptions", 0x1A82DA4, 102, 8),
    ("formdimensions", 0x12725E0, 125, 6), ("stats", 0x1A830DC, 1026, 36),
+   ("displayorder", 0x1A8E11E, 1025, 2),
   };
   void CheckDexTables(ViewPort view) {
    foreach (var (name, address, rows, stride) in dexTables) {
@@ -188,20 +189,35 @@ try {
   var realView=realEditor.OpenFileAsync(new LoadedFile(realPath,File.ReadAllBytes(realPath))).GetAwaiter().GetResult();Wait(realView);
   CheckDexTables(realView);
   var initial=realView.Model.ExportMetadata(null,realEditor.Singletons.MetadataInfo);
-  Check(supplied.NamedAnchors.All(a=>initial.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"all 642 definitions survive normal real-ROM opening");
+  Check(supplied.NamedAnchors.All(a=>initial.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"all 643 definitions survive normal real-ROM opening");
   Check(File.ReadAllBytes(Path.ChangeExtension(realPath,".toml")).SequenceEqual(File.ReadAllBytes(Path.Combine(ScadeIkarusPackage.DefaultDirectory,"Ikarus-SCADE.toml"))),"real initial TOML never regenerated");
-  const int formHeight = 0x12725E2;
-  realView.Model.WriteMultiByteValue(formHeight, 2, realView.ChangeHistory.CurrentChange, 123);
+  const int displayOrder = 0x1A8E11E;
+  const int formSlot = 18;
+  const int regularForm = 19;
+  const int alternateForm = 1020;
+  var order = new ModelTable(realView.Model, displayOrder, () => realView.ChangeHistory.CurrentChange);
+  Check(order[formSlot].GetValue("species") == regularForm, "Regional slot starts with the regular form");
+  var first = order[0].GetValue("species");
+  var second = order[1].GetValue("species");
+  order[0].SetValue("species", second);
+  order[1].SetValue("species", first);
+  order[formSlot].SetValue("species", alternateForm);
   realView.ChangeHistory.ChangeCompleted();realView.Save.Execute(realFs);
   var saved=new StoredMetadata(File.ReadAllLines(Path.ChangeExtension(realPath,".toml")));
-  Check(supplied.NamedAnchors.All(a=>saved.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"real Save retains all 642 definitions");
+  Check(supplied.NamedAnchors.All(a=>saved.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"real Save retains all 643 definitions");
   realWindow.Editor=null;realWindow.Close();realEditor.CloseAll.Execute(realFs);
   realView=realEditor.OpenFileAsync(new LoadedFile(realPath,File.ReadAllBytes(realPath))).GetAwaiter().GetResult();Wait(realView);
   CheckDexTables(realView);
   Check(supplied.NamedAnchors.All(a=>realView.Model.GetAddressFromAnchor(new NoDataChangeDeltaModel(),-1,a.Name)==a.Address),"all real definitions reopen at correct addresses");
-  Check(realView.Model.ReadMultiByteValue(formHeight, 2) == 123, "real saved form height persists");
-  Check(realView.Model.RawData.AsSpan(0, formHeight).SequenceEqual(corrected.AsSpan(0, formHeight)) &&
-   realView.Model.RawData.AsSpan(formHeight + 2).SequenceEqual(corrected.AsSpan(formHeight + 2)), "form-height save leaves the remaining ROM bytes intact");
+  order = new ModelTable(realView.Model, displayOrder);
+  Check(order[0].GetValue("species") == second && order[1].GetValue("species") == first, "Regional reorder survives save and reopen");
+  Check(order[formSlot].GetValue("species") == alternateForm, "same-number form replacement survives save and reopen");
+  var expected = corrected.ToArray();
+  foreach (var (slot, species) in new[] { (0, second), (1, first), (formSlot, alternateForm) }) {
+   expected[displayOrder + slot * 2] = (byte)species;
+   expected[displayOrder + slot * 2 + 1] = (byte)(species >> 8);
+  }
+  Check(realView.Model.RawData.SequenceEqual(expected), "Regional edits preserve all other ROM bytes, including the National mapping and stats");
   Check(Hash(fresh)==freshBefore && Hash(File.ReadAllBytes(args[1]))==originalHash,"real source bytes and original file unchanged");
   realEditor.CloseAll.Execute(realFs);
  }

@@ -967,6 +967,12 @@ Format = '''[species:data.pokemon.names height: heightInches|=height÷.254 weigh
 DefaultHash = ''''''
 
 [[NamedAnchors]]
+Name = '''data.pokedex.displayorder'''
+Address = 0x1A8E11E
+Format = '''[species:data.pokemon.names]1025'''
+DefaultHash = ''''''
+
+[[NamedAnchors]]
 Name = '''data.pokedex.search.type'''
 Address = 0x1A8C126
 Format = '''[species:data.pokemon.names]1034'''

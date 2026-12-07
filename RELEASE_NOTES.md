@@ -1,3 +1,11 @@
+# Mac Edition 1.0.6
+
+SCADE and SCADE + Ikarus now expose the Regional Pokédex display order in the Table editor. The release notes include the TOML entry for existing projects.
+
+[1.0.6 notes](docs/RELEASE_NOTES_1.0.6.md)
+
+---
+
 # Mac Edition 1.0.5
 
 SCADE and SCADE + Ikarus expose alternate Pokédex category labels, descriptions, heights, and weights. The table editor gives descriptions more room and wraps long lines.

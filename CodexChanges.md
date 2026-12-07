@@ -4031,3 +4031,14 @@ Release verification: All 91 Mac groups passed with 25,420 assertions and no ski
 The app version is 1.0.5 and the Core metadata version is 0.6.1. Both BPS patches retain their existing hashes.
 
 Release verification: All 91 Mac groups passed with 25,427 assertions and no skips. The signed package passed 871 lifecycle assertions and 18 bundle metadata assertions. PR 21 was merged and 1.0.5 published. The public archive matches the notarized ZIP, and the released 1.0.4 updater detects 1.0.5. See tests/MacPackaging/notarization-1.0.5-verification.json.
+
+## 284 — Expose the SCADE Regional Pokédex display order in Mac Edition 1.0.6
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| OptionalAssets/SCADE/SCADE.toml | 970 | Expose the 1,025-entry Regional slot-to-species table in the existing Table editor. |
+| OptionalAssets/IkarusScade/Ikarus-SCADE.toml | 970 | Add the same verified definition alongside the Ikarus relocation anchors. |
+| tests/ScadeIkarusInstaller/Program.cs | 165 | Check the on-ROM table layout and confirm that a slot swap and a form replacement persist through save and reopen without changing the National mapping. |
+| docs/RELEASE_NOTES_1.0.6.md | 8 | Show how to add the one new definition to an existing project TOML. |
+
+Mac Edition moves to 1.0.6 with Core/TOML at 0.6.1. Both patches retain their existing hashes.

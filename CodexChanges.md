@@ -3998,3 +3998,17 @@ Validation: PR 17 merges all three features and the experimental compatibility e
 Focused verification passed 33 assertions, including real FireRed Pokémon, Items, Moves, and Trainers selectors, Quick Goto, and map item template selection on a disposable in-memory copy. Mac Edition moves to 1.0.3 and Core/TOML remains 0.6.1.
 
 Release verification: All 91 Mac groups passed with 25,416 assertions and no skips. The 52 focused Core tests and 871 signed-runtime lifecycle assertions passed. PR 19 was merged and 1.0.3 published. The public archive matches the notarized ZIP and the released 1.0.2 updater detects the new release. See tests/MacPackaging/notarization-1.0.3-verification.json.
+
+## 282 — Keep multi-letter Quick Goto searches and preserve the first Command-G character
+
+| File Name | Summary |
+| --- | --- |
+| src/HexManiac.Avalonia/Controls/AngleComboBox.cs | Let Quick Goto move keyboard focus to a matching row without committing the selection. Enter commits the focused row and Escape dismisses the list. |
+| src/HexManiac.Avalonia/Controls/MapTab.axaml | Enable preview search only for Quick Goto. |
+| src/HexManiac.Avalonia/Windows/MainWindow.axaml.cs | Give the focused Quick Goto list priority over the window’s Escape commands and stop stale focus callbacks after Go To has received focus. |
+| src/HexManiac.Avalonia/Controls/MapTab.axaml.cs | Leave map keyboard commands to the dropdown while its preview has focus. |
+| src/HexManiac.Core/ViewModels/GotoControlViewModel.cs | Expand the Go To panel during typing without requesting focus and selecting the new query. |
+| tests/DropdownKeyboard/Program.cs | Cover offscreen preview, multi-letter narrowing, Enter, click, Escape and Command-G navigation with an in-memory FireRed copy. |
+| tests/GotoFocus/Program.cs | Send individual characters after initial focus so a surprise Select All cannot hide behind a single text event. |
+
+Mac Edition moves to 1.0.4 with Core/TOML at 0.6.1.

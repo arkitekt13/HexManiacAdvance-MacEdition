@@ -154,6 +154,16 @@ public class AngleComboBox : ComboBox {
       set => SetValue(BoundSelectionIndexProperty, value);
    }
 
+   // Map navigation binds selection to a command-like setter. Search should only
+   // move row focus while the popup is open, leaving Enter and click to commit.
+   public static readonly StyledProperty<bool> PreviewTextSearchProperty =
+      AvaloniaProperty.Register<AngleComboBox, bool>(nameof(PreviewTextSearch));
+
+   public bool PreviewTextSearch {
+      get => GetValue(PreviewTextSearchProperty);
+      set => SetValue(PreviewTextSearchProperty, value);
+   }
+
    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
       base.OnPropertyChanged(change);
       if (change.Property == ItemsSourceProperty || change.Property == IsDropDownOpenProperty)
@@ -174,15 +184,21 @@ public class AngleComboBox : ComboBox {
       });
    }
 
+   internal static bool IsPreviewPopupFocused(IInputElement focused) =>
+      (focused is ComboBoxItem row ? ItemsControlFromItemContainer(row) : focused)
+         is AngleComboBox { PreviewTextSearch: true, IsDropDownOpen: true };
+
    private bool CanEditText => DataContext is FilteringComboOptions { CanFilter: true };
 
    protected override void PrepareContainerForItemOverride(Control container, object item, int index) {
       base.PrepareContainerForItemOverride(container, item, index);
       if (CanEditText) container.SetCurrentValue(FocusableProperty, false);
+      container.Classes.Set("preview-search-row", PreviewTextSearch);
    }
 
    protected override void ClearContainerForItemOverride(Control container) {
       if (container is ComboBoxItem) container.ClearValue(FocusableProperty);
+      container.Classes.Remove("preview-search-row");
       base.ClearContainerForItemOverride(container);
    }
 
@@ -196,7 +212,9 @@ public class AngleComboBox : ComboBox {
    }
 
    protected override void OnTextInput(TextInputEventArgs e) {
-      if (e.Handled || CanEditText || !IsTextSearchEnabled || string.IsNullOrWhiteSpace(e.Text)) {
+      var preview = PreviewTextSearch && IsDropDownOpen;
+      if (e.Handled || CanEditText || !IsTextSearchEnabled || string.IsNullOrEmpty(e.Text) ||
+          (string.IsNullOrWhiteSpace(e.Text) && (!preview || searchPrefix.Length == 0))) {
          base.OnTextInput(e);
          return;
       }
@@ -215,12 +233,19 @@ public class AngleComboBox : ComboBox {
          return -1;
       }
       var match = Find(prefix);
-      if (match < 0 && prefix != e.Text) {
+      if (!preview && match < 0 && prefix != e.Text) {
          prefix = e.Text;
          match = Find(prefix);
       }
       searchPrefix = prefix;
-      if (match >= 0) SetCurrentValue(SelectedIndexProperty, match);
+      if (match >= 0) {
+         if (preview) {
+            ScrollIntoView(match);
+            ContainerFromIndex(match)?.Focus(NavigationMethod.Directional);
+         } else {
+            SetCurrentValue(SelectedIndexProperty, match);
+         }
+      }
       e.Handled = true;
    }
 
@@ -289,6 +314,15 @@ public class AngleComboBox : ComboBox {
    }
 
    private void KeyDownToViewModel(object sender, KeyEventArgs e) {
+      if (PreviewTextSearch && IsDropDownOpen && e.Key is Key.Escape or Key.Enter) {
+         var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+         var index = focused is ComboBoxItem row ? IndexFromContainer(row) : -1;
+         SetCurrentValue(IsDropDownOpenProperty, false);
+         Focus();
+         if (e.Key == Key.Enter && index >= 0) SetCurrentValue(SelectedIndexProperty, index);
+         e.Handled = true;
+         return;
+      }
       if (DataContext is FilteringComboOptions vm) {
          if (e.Key == Key.Up) vm.SelectUp();
          if (e.Key == Key.Down) vm.SelectDown();

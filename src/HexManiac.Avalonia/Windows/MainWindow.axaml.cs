@@ -164,7 +164,11 @@ public partial class MainWindow : Window {
       Add(Key.F, cmd, nameof(EditorViewModel.ShowFind), true);
       // WPF hung this off the search-results TabControl's InputBindings; the port has no such
       // control, and a window-level binding matches what a user expects from Escape anyway.
-      Add(Key.Escape, KeyModifiers.None, nameof(EditorViewModel.HideSearchControls));
+      void AddEscape(ICommand command) => Edit(Key.Escape, KeyModifiers.None, new StubCommand {
+         CanExecute = arg => !AngleComboBox.IsPreviewPopupFocused(FocusManager?.GetFocusedElement()) && command.CanExecute(arg),
+         Execute = command.Execute,
+      });
+      AddEscape(editor.HideSearchControls);
       Add(Key.F3, KeyModifiers.None, nameof(EditorViewModel.FindNext));
       Add(Key.F3, KeyModifiers.Shift, nameof(EditorViewModel.FindPrevious));
       Add(Key.G, cmd, $"{nameof(EditorViewModel.GotoViewModel)}.{nameof(GotoControlViewModel.ShowGoto)}", true);
@@ -173,7 +177,7 @@ public partial class MainWindow : Window {
       Add(Key.R, cmd, nameof(EditorViewModel.ToggleShowAutomationPanelCommand));
       Add(Key.M, cmd, nameof(EditorViewModel.ToggleMatrix));
       Add(Key.H, cmd, nameof(EditorViewModel.ShowHexConverter), true);
-      Add(Key.Escape, KeyModifiers.None, nameof(EditorViewModel.ClearError));
+      AddEscape(editor.ClearError);
 
       // WPF: {hsv:MultiKeyGesture Ctrl+D, T} etc. Avalonia's KeyGesture cannot chord.
       chords.Add(MultiKeyGesture.Parse(editor.DisplayAsText, "Ctrl+D", "T"));
@@ -690,13 +694,16 @@ public partial class MainWindow : Window {
          if (!IsCurrent()) return;
          var textBox = GotoBox.GetTextBox();
          if (textBox == null) return;
+         var waiting = true;
          void StopWaiting() {
+            waiting = false;
             LayoutUpdated -= RetryFocus;
             GotoPanel.PropertyChanged -= VisibilityChanged;
             textBox.AttachedToVisualTree -= Attached;
             if (request == gotoFocusRequest) cancelPendingGotoAttachment = null;
          }
          void FocusText() {
+            if (!waiting) return;
             if (!IsCurrent()) { StopWaiting(); return; }
             if (!textBox.IsEffectivelyVisible || textBox.GetVisualRoot() == null) return;
             if (textBox.IsFocused || textBox.Focus()) {

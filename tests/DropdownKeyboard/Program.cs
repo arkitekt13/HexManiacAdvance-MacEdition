@@ -1,3 +1,4 @@
+using HavenSoft.HexManiac.AvaloniaUI.Windows;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -70,6 +71,15 @@ win.KeyTextInput("m"); Pump();
 Check(plain.SelectedIndex == 80 && plain.ContainerFromIndex(80) != null, "Letter jump selects and shows the offscreen M match.");
 win.KeyTextInput("ax"); Pump();
 Check(plain.SelectedIndex == 81, "Subsequent letters refine the prefix across the full list.");
+plain.IsDropDownOpen = false;
+plain.PreviewTextSearch = true;
+plain.SelectedIndex = 0;
+plain.Focus(); plain.IsDropDownOpen = true; Pump();
+foreach (var key in new[] { "m", "a", "x" }) { win.KeyTextInput(key); Pump(); }
+Check(plain.SelectedIndex == 0 && (win.FocusManager.GetFocusedElement() as ComboBoxItem)?.Content.ToString() == "Max Potion",
+   "Preview typeahead focuses an offscreen match without changing the committed selection.");
+Press(PhysicalKey.Enter);
+Check(plain.SelectedIndex == 81 && !plain.IsDropDownOpen, "Enter confirms the focused offscreen match.");
 win.Close();
 if (args.Length == 1) {
    var editor = new EditorViewModel(fs, InstantDispatch.Instance);
@@ -105,15 +115,56 @@ if (args.Length == 1) {
    var map = view.MapEditor;
    Check(map.IsValidState, "Real map editor loads.");
    map.NavigateTo(3, 0, 10, 10);
-   var mapTab = new MapTab { DataContext = map };
-   tableWindow = new Window { Width = 1440, Height = 1000, Content = mapTab };
-   tableWindow.Show(); LayoutTable();
+   var main = new MainWindow { Width = 1440, Height = 1000, FileSystem = fs, Editor = editor };
+   tableWindow = main;
+   main.Resources["FileSystem"] = fs;
+   main.Show();
+   editor.Add(map); LayoutTable();
+   var mapTab = main.GetVisualDescendants().OfType<MapTab>().Single();
    var quick = mapTab.GetVisualDescendants().OfType<AngleComboBox>()
       .Single(c => ReferenceEquals(c.ItemsSource, map.PrimaryMap.SortedAvailableNames));
-   quick.Focus(); quick.IsDropDownOpen = true; LayoutTable();
-   tableWindow.KeyTextInput("c"); LayoutTable();
-   Check(map.PrimaryMap.SortedAvailableNames[quick.SelectedIndex].StartsWith("c", StringComparison.OrdinalIgnoreCase), "Quick Goto receives the typed letter.");
-   quick.IsDropDownOpen = false; LayoutTable();
+   void PressMapKey(PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None) {
+      main.KeyPressQwerty(key, modifiers);
+      main.KeyReleaseQwerty(key, modifiers);
+      LayoutTable();
+   }
+   void TypeMapPrefix(string query = "cer") {
+      quick.Focus(); quick.IsDropDownOpen = true; LayoutTable();
+      var originalMap = map.PrimaryMap;
+      var prefix = "";
+      foreach (var key in query) {
+         prefix += key;
+         main.KeyTextInput(key.ToString()); LayoutTable();
+         var row = main.FocusManager.GetFocusedElement() as ComboBoxItem;
+         Check(row?.Content.ToString().StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true,
+            "Quick Goto focuses the first match for " + prefix);
+         Check(ReferenceEquals(map.PrimaryMap, originalMap) && quick.IsDropDownOpen, "Typeahead does not navigate yet.");
+      }
+   }
+   TypeMapPrefix();
+   PressMapKey(PhysicalKey.Escape);
+   Check(map.PrimaryMap.FullName.StartsWith("PALLET TOWN") && !quick.IsDropDownOpen, $"Escape cancels the map jump. Map={map.PrimaryMap.FullName}, popup={quick.IsDropDownOpen}.");
+   TypeMapPrefix("cerulean ci");
+   PressMapKey(PhysicalKey.Enter);
+   Check(map.PrimaryMap.FullName == "CERULEAN CITY.3-3" && !quick.IsDropDownOpen, $"Enter opens Cerulean City. Map={map.PrimaryMap.FullName}, popup={quick.IsDropDownOpen}.");
+
+   map.NavigateTo(3, 0, 10, 10); LayoutTable();
+   TypeMapPrefix("cerulean ci");
+   var focusedMap = (ComboBoxItem)main.FocusManager.GetFocusedElement();
+   var mapPopup = TopLevel.GetTopLevel(focusedMap);
+   var mapPoint = focusedMap.TranslatePoint(new Avalonia.Point(8, focusedMap.Bounds.Height / 2), mapPopup).Value;
+   mapPopup.MouseDown(mapPoint, MouseButton.Left); mapPopup.MouseUp(mapPoint, MouseButton.Left); LayoutTable();
+   Check(map.PrimaryMap.FullName == "CERULEAN CITY.3-3" && !quick.IsDropDownOpen, "Clicking the previewed row opens Cerulean City.");
+
+   map.NavigateTo(3, 0, 10, 10); LayoutTable();
+   PressMapKey(PhysicalKey.G, OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
+   var gotoField = main.FindControl<AngleTextBox>("GotoBox").GetTextBox();
+   Check(gotoField.IsFocused, "Command-G focuses its search field from the map tab.");
+   foreach (var key in "cerulean city") { main.KeyTextInput(key.ToString()); LayoutTable(); }
+   Check(gotoField.Text == "cerulean city" && gotoField.IsFocused, "Command-G keeps every character typed in the map name.");
+   PressMapKey(PhysicalKey.Enter);
+   Check(map.PrimaryMap.FullName == "CERULEAN CITY.3-3" && !editor.GotoViewModel.ControlVisible, "Command-G Enter opens the correct map.");
+
    map.Templates.SelectedTemplate = HavenSoft.HexManiac.Core.ViewModels.Map.TemplateType.Item;
    map.ShowTemplateSettings = true; LayoutTable();
    var template = mapTab.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Popup>()

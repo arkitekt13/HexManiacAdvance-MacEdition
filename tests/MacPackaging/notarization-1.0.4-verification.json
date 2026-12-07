@@ -1,0 +1,34 @@
+{
+  "app_version": "1.0.4",
+  "core_metadata_version": "0.6.1",
+  "tag_commit": "c2b41974b334f536d9ed0caf93e465e5610deae4",
+  "implementation_commit": "c6fd34f3ad6dcdc4fe54228f9fb877669b77f13d",
+  "release_url": "https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.4",
+  "published_at": "2026-12-07T00:08:30Z",
+  "notarization": {
+    "status": "Accepted",
+    "submission": "a6915b16-f72a-4543-b401-f7bff9e0b719",
+    "issues": null
+  },
+  "package": {
+    "file": "HexManiacAdvance-MacEdition-1.0.4-osx-arm64.zip",
+    "bytes": 73120441,
+    "sha256": "49f35def2e834807f317837c9b4dc6d0aa7d4209b3c97568a8c7534d15b4779e",
+    "public_download_matches": true,
+    "gatekeeper_after_extraction": "accepted; Notarized Developer ID",
+    "roms_or_saves_included": false
+  },
+  "checks": {
+    "mac_groups": 91,
+    "mac_assertions": 25420,
+    "focused_core_tests": 119,
+    "dropdown_real_rom_assertions": 90,
+    "signed_runtime_lifecycle_assertions": 871,
+    "signed_bundle_metadata_assertions": 18
+  },
+  "public_update_probe": {
+    "released_1.0.3_detects_1.0.4": true,
+    "1.0.4_repeats_notice": false
+  },
+  "coverage_limit": "UI interactions tested headlessly on macOS 27.2.1."
+}

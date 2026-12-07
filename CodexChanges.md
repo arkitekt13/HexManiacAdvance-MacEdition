@@ -4012,3 +4012,5 @@ Release verification: All 91 Mac groups passed with 25,416 assertions and no ski
 | tests/GotoFocus/Program.cs | Send individual characters after initial focus so a surprise Select All cannot hide behind a single text event. |
 
 Mac Edition moves to 1.0.4 with Core/TOML at 0.6.1.
+
+Release verification: All 91 Mac groups passed with 25,420 assertions and no skips. The 90 focused real-ROM assertions, 119 Core navigation tests and 871 signed-runtime lifecycle assertions passed. PR 20 was merged and 1.0.4 published. The public archive matches the notarized ZIP, and the released 1.0.3 updater detects 1.0.4. See tests/MacPackaging/notarization-1.0.4-verification.json.

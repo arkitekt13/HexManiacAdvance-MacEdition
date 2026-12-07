@@ -113,7 +113,7 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 
 See the [accomplishments PDF](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf) for a grouped summary and measured improvements, or the [detailed changelog](CodexChanges.md) for individual fixes and validation.
 
-The 1.0.3 source passed **91 groups / 25,416 assertions** with zero failures or skips. The signed runtime passed another **871 lifecycle assertions**, and the public ZIP matches the notarized archive. See the [release verification record](tests/MacPackaging/notarization-1.0.3-verification.json).
+The 1.0.4 source passed **91 groups / 25,420 assertions** with zero failures or skips. The signed runtime passed another **871 lifecycle assertions**, and the public ZIP matches the notarized archive. See the [release verification record](tests/MacPackaging/notarization-1.0.4-verification.json).
 
 ## Help
 

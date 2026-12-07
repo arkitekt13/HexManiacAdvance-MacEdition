@@ -1,3 +1,11 @@
+# Mac Edition 1.0.4
+
+Quick Goto now lets you type a map name prefix and confirm a result. Command-G preserves the first character as its search panel expands.
+
+[Download 1.0.4](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.4) · [1.0.4 notes](docs/RELEASE_NOTES_1.0.4.md)
+
+---
+
 # Mac Edition 1.0.3
 
 The Apple Silicon release fixes editable dropdown focus across tables and letter jumping to offscreen options in Quick Goto and other editor lists.

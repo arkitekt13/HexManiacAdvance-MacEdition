@@ -71,9 +71,9 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          set {
             if (viewPort?.Model == null) return;
             if (TryUpdate(ref text, value)) {
-               ShowAll = true;
                withinTextChange = true;
                using (new StubDisposable { Dispose = () => withinTextChange = false }) {
+                  ShowAll = true;
                   RefreshOptions();
                }
             }
@@ -107,7 +107,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
       private bool showAll;
       public bool ShowAll { get => showAll; set => Set(ref showAll, value, oldValue => {
-         if (showAll) MoveFocusToGoto?.Invoke(this, EventArgs.Empty);
+         if (showAll && !withinTextChange) MoveFocusToGoto?.Invoke(this, EventArgs.Empty);
          UpdateShortcutSize();
       }); }
 

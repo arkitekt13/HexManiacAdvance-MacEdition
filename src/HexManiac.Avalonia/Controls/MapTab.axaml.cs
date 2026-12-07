@@ -152,12 +152,15 @@ public partial class MapTab : UserControl {
       void Add(Key key, Func<MapEditorViewModel, ICommand> command, object parameter = null) {
          // Ancestor KeyBindings can run before a focused field handles its editing keys.
          // Declining the map command lets the TextBox (and its native shortcuts) handle them.
+         bool CanRun(object arg) => !IsTextEntryFocused() &&
+            !AngleComboBox.IsPreviewPopupFocused(TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement()) &&
+            ViewModel != null && command(ViewModel).CanExecute(arg);
          KeyBindings.Add(new KeyBinding {
             Gesture = new KeyGesture(key), CommandParameter = parameter,
             Command = new StubCommand {
-               CanExecute = arg => !IsTextEntryFocused() && ViewModel != null && command(ViewModel).CanExecute(arg),
+               CanExecute = CanRun,
                Execute = arg => {
-                  if (!IsTextEntryFocused() && ViewModel != null && command(ViewModel).CanExecute(arg))
+                  if (CanRun(arg))
                      command(ViewModel).Execute(arg);
                },
             },

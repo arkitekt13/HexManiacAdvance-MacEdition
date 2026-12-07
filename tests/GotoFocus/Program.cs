@@ -48,7 +48,7 @@ Check(editor.GotoViewModel.ControlVisible, "Command-G opens Go To.");
 host.Children.Insert(position, angle); Pump();
 var field = angle.GetTextBox();
 Check(field.IsFocused, "Command-G must focus the actual text box on its first creation, without mouse hover.");
-window.KeyTextInput("100"); Pump();
+foreach (var key in new[] { "1", "0", "0" }) { window.KeyTextInput(key); Pump(); }
 Check(editor.GotoViewModel.Text == "100", "Immediate typing reaches Go To rather than the hex editor.");
 Check(view.Model.RawData.SequenceEqual(original), "Opening/typing in Go To leaves ROM bytes unchanged.");
 var alternative = new TextBox { Text = "another field" };

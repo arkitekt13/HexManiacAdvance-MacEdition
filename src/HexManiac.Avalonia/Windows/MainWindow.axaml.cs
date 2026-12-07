@@ -64,7 +64,10 @@ public partial class MainWindow : Window {
             Tabs.ItemsSource = null;
          } else {
             var tabs = new EditorTabs(value);
-            tabs.Synced += (sender, e) => SyncSelectionFromViewModel();
+            tabs.Synced += (sender, e) => {
+               SyncSelectionFromViewModel();
+               RefreshScadeDexNotice();
+            };
             Tabs.ItemsSource = tabs;
             SyncSelectionFromViewModel();
          }
@@ -81,6 +84,7 @@ public partial class MainWindow : Window {
             RefreshScadeMenu(); RefreshIkarusMenu();
             ResetFocus();
          }
+         RefreshScadeDexNotice();
       }
    }
 
@@ -92,6 +96,7 @@ public partial class MainWindow : Window {
       InitializeComponent();
       InitializeTutorialMenu();
       InitializeScadeMenu();
+      InitializeScadeDexNotice();
       InitializeIkarusMenu();
       InitializeEditingCommands();
       AddHandler(KeyDownEvent, CancelReferencePanOnEscape, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -306,8 +311,9 @@ public partial class MainWindow : Window {
 
    private void ViewModelPropertyChanged(object sender, PropertyChangedEventArgs e) {
       if (e.PropertyName == nameof(EditorViewModel.IsNewVersionAvailable)) RefreshUpdateNotice();
-      if (e.PropertyName == nameof(EditorViewModel.SelectedIndex)) { RefreshTutorialMenu(); RefreshScadeMenu(); RefreshIkarusMenu(); }
+      if (e.PropertyName == nameof(EditorViewModel.SelectedIndex)) { RefreshTutorialMenu(); RefreshScadeMenu(); RefreshIkarusMenu(); RefreshScadeDexNotice(); }
       if (e.PropertyName == nameof(EditorViewModel.SelectedIndex)) SyncSelectionFromViewModel();
+      if (e.PropertyName == nameof(EditorViewModel.IsMetadataOnlyChange)) RefreshScadeDexNotice();
       if (e.PropertyName == nameof(EditorViewModel.ShowAutomationPanel)) UpdateAutomationPanel();
       if (e.PropertyName == nameof(EditorViewModel.GotoViewModel)) {
          WatchGotoModel(editor.GotoViewModel);

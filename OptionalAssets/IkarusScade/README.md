@@ -1,7 +1,7 @@
 # Ikarus Visual Upgrade — SCADE (Experimental)
 
 Exact-source compatibility package for fresh bundled SCADE 2026-11-15 output.
-The BPS relocates conflicting assets; the TOML retains all 556 SCADE named
+The BPS relocates conflicting assets; the TOML retains all 559 SCADE named
 definitions and 79 lists, adding 83 relocation/reservation entries.
 
 The utility creates a new named ROM/TOML pair before opening it. Original files

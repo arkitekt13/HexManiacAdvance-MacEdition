@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -127,10 +128,38 @@ for (int row = 0; row < 2; row++) {
    Check(!controls.OfType<TextBox>().Any(control => control.Name == "StreamTextBox" && (ReferenceEquals(control.DataContext, sprite) || ReferenceEquals(control.DataContext, palette))), "Generic template must not shadow sprite/palette controls.");
    var generic = controls.OfType<TextBox>().Single(control => control.Name == "StreamTextBox" && ReferenceEquals(control.DataContext, text));
    Check(generic.IsEffectivelyVisible && generic.Text.Contains($"TEXT{row}"), "Ordinary text streams must retain the generic text template.");
+   Check(generic.Classes.Contains("proseStream") && generic.Bounds.Height >= 72, "Prose has room for several lines.");
 }
 Check(sourceBytes.SequenceEqual(model.RawData), "Asset presentation must preserve exact bytes.");
 Check(assetMetadata.SequenceEqual(model.ExportMetadata(null, singletons.MetadataInfo).Serialize()), "Asset presentation must preserve metadata.");
 Check(!viewport.Undo.CanExecute(null) && errors.Count == 0, "Asset presentation must create no history/errors.");
+
+var prose = Controls(assetView).OfType<TextBox>().Single(control => control.Name == "StreamTextBox");
+var paragraphs = string.Concat(Enumerable.Repeat("A long test description with multiple words. ", 14)) + "\nSecond paragraph.";
+assetWindow.Width = 840;
+prose.Text = paragraphs;
+Dispatcher.UIThread.RunJobs();
+assetView.Measure(new Size(840, 1000));
+assetView.Arrange(new Rect(0, 0, 840, 1000));
+Dispatcher.UIThread.RunJobs();
+var scroll = prose.GetVisualDescendants().OfType<ScrollViewer>().Single(control => control.Name == "PART_ScrollViewer");
+var verticalBar = scroll.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
+   .Single(control => control.Orientation == Avalonia.Layout.Orientation.Vertical);
+var presenter = prose.GetVisualDescendants().OfType<TextPresenter>().Single();
+Check(prose.TextWrapping == Avalonia.Media.TextWrapping.Wrap && scroll.HorizontalScrollBarVisibility == Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+   "Prose wraps to the viewport without horizontal scrolling.");
+Check(prose.Text == paragraphs && ((TextStreamElementViewModel)prose.DataContext).Content == paragraphs,
+   "Visual wrapping leaves the explicit paragraph break and typed text intact.");
+Check(scroll.Extent.Height > scroll.Viewport.Height && verticalBar.IsEffectivelyVisible,
+   "Long prose has a bounded viewport with a visible scrollbar.");
+var presenterRight = presenter.TranslatePoint(new Avalonia.Point(presenter.Bounds.Width, 0), prose);
+var scrollbarLeft = verticalBar.TranslatePoint(new Avalonia.Point(0, 0), prose);
+Check(presenterRight is { } right && scrollbarLeft is { } left && right.X <= left.X,
+   "The vertical scrollbar is beside the text presenter.");
+prose.CaretIndex = paragraphs.Length;
+prose.SelectionStart = paragraphs.Length - "Second paragraph.".Length;
+prose.SelectionEnd = paragraphs.Length;
+Check(prose.SelectedText == "Second paragraph.", "Text remains selectable across the wrapped layout.");
 assetWindow.Close(); Dispatcher.UIThread.RunJobs();
 Console.WriteLine("PASS: production trainer/sprite/palette templates, ordinary text fallback, navigation, and actual trainer UI edit/repoint/undo/redo.");
 Console.WriteLine($"CHECKS_PASSED:{checks}");

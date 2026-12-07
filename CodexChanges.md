@@ -4014,3 +4014,18 @@ Release verification: All 91 Mac groups passed with 25,416 assertions and no ski
 Mac Edition moves to 1.0.4 with Core/TOML at 0.6.1.
 
 Release verification: All 91 Mac groups passed with 25,420 assertions and no skips. The 90 focused real-ROM assertions, 119 Core navigation tests and 871 signed-runtime lifecycle assertions passed. PR 20 was merged and 1.0.4 published. The public archive matches the notarized ZIP, and the released 1.0.3 updater detects 1.0.4. See tests/MacPackaging/notarization-1.0.4-verification.json.
+
+## 283 — Expose SCADE Pokédex form data and improve the description editor in Mac Edition 1.0.5
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| OptionalAssets/SCADE/SCADE.toml | 946 | Add form categories, descriptions, heights, and weights. Hide the second description field while preserving its pointer format. |
+| OptionalAssets/IkarusScade/Ikarus-SCADE.toml | 946 | Apply the same metadata to the Ikarus compatibility output alongside its existing relocation definitions. |
+| OptionalAssets/SCADE/scade.json | 7 | Verify the updated SCADE TOML with its new checksum. |
+| OptionalAssets/IkarusScade/ikarus-scade.json | 8 | Verify the updated Ikarus TOML against the installer’s matching checksum. |
+| src/HexManiac.Avalonia/Controls/TabView.axaml | 47 | Give prose editors a taller box, visual wrapping, and a scrollbar beside the text. |
+| src/HexManiac.Core/ViewModels/Tools/TextStreamElementViewModel.cs | 8 | Use the prose layout for Pokémon text streams and retain the regular layout for structured streams. |
+| tests/ScadeIkarusInstaller/Program.cs | 164 | Confirm the new tables, hidden pointer, and form editing and save/reopen behavior with the exact FireRed 1.0 base. |
+| tests/StreamTemplates/Program.cs | 140 | Check wrapping, selection, and scrollbar placement at a narrower window width. |
+
+The app version is 1.0.5 and the Core metadata version is 0.6.1. Both BPS patches retain their existing hashes.

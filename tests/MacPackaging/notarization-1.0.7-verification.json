@@ -1,0 +1,33 @@
+{
+  "app_version": "1.0.7",
+  "core_metadata_version": "0.6.1",
+  "tag_commit": "a4f80b2c855215417ba2e80ac499abfee50c6839",
+  "implementation_commit": "4071799df136ecfe153bdab720c100041390e1f3",
+  "release_url": "https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.7",
+  "published_at": "2026-12-07T02:30:51Z",
+  "notarization": {
+    "status": "Accepted",
+    "submission": "57dbf396-3024-470c-b146-e242f8e93df6",
+    "issues": null
+  },
+  "package": {
+    "file": "HexManiacAdvance-MacEdition-1.0.7-osx-arm64.zip",
+    "bytes": 73231183,
+    "sha256": "94771d041fc48aa4f3698e732e66f1acab03cbd0907c4b27297d5812ae436ed3",
+    "public_download_matches": true,
+    "gatekeeper_after_extraction": "accepted; Notarized Developer ID",
+    "roms_or_saves_included": false
+  },
+  "checks": {
+    "mac_groups": 91,
+    "mac_assertions": 25430,
+    "scade_upgrade_real_rom_assertions": 152,
+    "signed_runtime_lifecycle_assertions": 871,
+    "signed_bundle_metadata_assertions": 18
+  },
+  "public_update_probe": {
+    "released_1.0.6_detects_1.0.7": true,
+    "1.0.7_repeats_notice": false
+  },
+  "coverage_limit": "The upgrade offer was tested headlessly on disposable projects. The installed app and normal preferences were preserved."
+}

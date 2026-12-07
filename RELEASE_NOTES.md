@@ -2,7 +2,7 @@
 
 HMA offers to add the Regional Pokédex table when it opens an older supported SCADE or SCADE + Ikarus project that is missing it.
 
-[1.0.7 notes](docs/RELEASE_NOTES_1.0.7.md)
+[Download 1.0.7](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.7) · [1.0.7 notes](docs/RELEASE_NOTES_1.0.7.md)
 
 ---
 

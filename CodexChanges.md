@@ -4052,3 +4052,5 @@ Release verification: All 91 Mac groups passed with 25,428 assertions and no ski
 | src/HexManiac.Avalonia/Project/ScadeDexMetadata.cs | 9 | Verify SCADE's Regional list, references, count, and species IDs. Add the missing definition as an undoable metadata change when no other format overlaps it. |
 | src/HexManiac.Avalonia/Windows/MainWindow.ScadeDex.cs | 13 | Offer the upgrade after the selected project loads. Preserve definitions already in the sidecar and let the user save through the normal project workflow. |
 | tests/ScadeIkarusInstaller/Program.cs | 220 | Check edited older projects on both SCADE variants, format conflicts, undo and redo, and save and reopen. |
+
+Release verification: All 91 Mac groups passed with 25,430 assertions and no skips. The upgrade and installer passed 152 real-ROM assertions, and the signed package passed 871 lifecycle and 18 metadata assertions. PR 23 was merged and 1.0.7 published. The public ZIP matches the notarized archive, and the released 1.0.6 updater detects 1.0.7. See tests/MacPackaging/notarization-1.0.7-verification.json.

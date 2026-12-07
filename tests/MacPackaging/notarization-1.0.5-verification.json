@@ -1,0 +1,33 @@
+{
+  "app_version": "1.0.5",
+  "core_metadata_version": "0.6.1",
+  "tag_commit": "c1156a129223e71665fc5fef41337dac40e2e011",
+  "implementation_commit": "5db57271c2102e51891b4e5b217ff570615fd56e",
+  "release_url": "https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.5",
+  "published_at": "2026-12-07T01:18:54Z",
+  "notarization": {
+    "status": "Accepted",
+    "submission": "28a7dca0-2af0-4043-8f73-edb43b654b75",
+    "issues": null
+  },
+  "package": {
+    "file": "HexManiacAdvance-MacEdition-1.0.5-osx-arm64.zip",
+    "bytes": 73227965,
+    "sha256": "9f48d47ad94b27e863cf81fbd6ae87b3fa7b0bc5df94198b5db79afd077ad51b",
+    "public_download_matches": true,
+    "gatekeeper_after_extraction": "accepted; Notarized Developer ID",
+    "roms_or_saves_included": false
+  },
+  "checks": {
+    "mac_groups": 91,
+    "mac_assertions": 25427,
+    "scade_ikarus_real_rom_assertions": 81,
+    "signed_runtime_lifecycle_assertions": 871,
+    "signed_bundle_metadata_assertions": 18
+  },
+  "public_update_probe": {
+    "released_1.0.4_detects_1.0.5": true,
+    "1.0.5_repeats_notice": false
+  },
+  "coverage_limit": "UI interactions were tested headlessly. The installed app and its normal preferences were left in place."
+}

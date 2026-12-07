@@ -4029,3 +4029,5 @@ Release verification: All 91 Mac groups passed with 25,420 assertions and no ski
 | tests/StreamTemplates/Program.cs | 140 | Check wrapping, selection, and scrollbar placement at a narrower window width. |
 
 The app version is 1.0.5 and the Core metadata version is 0.6.1. Both BPS patches retain their existing hashes.
+
+Release verification: All 91 Mac groups passed with 25,427 assertions and no skips. The signed package passed 871 lifecycle assertions and 18 bundle metadata assertions. PR 21 was merged and 1.0.5 published. The public archive matches the notarized ZIP, and the released 1.0.4 updater detects 1.0.5. See tests/MacPackaging/notarization-1.0.5-verification.json.

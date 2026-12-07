@@ -2,7 +2,7 @@
 
 SCADE and SCADE + Ikarus expose alternate Pokédex category labels, descriptions, heights, and weights. The table editor gives descriptions more room and wraps long lines.
 
-[1.0.5 notes](docs/RELEASE_NOTES_1.0.5.md)
+[Download 1.0.5](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.5) · [1.0.5 notes](docs/RELEASE_NOTES_1.0.5.md)
 
 ---
 

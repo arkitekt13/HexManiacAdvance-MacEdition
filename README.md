@@ -12,7 +12,7 @@ working Mac port. Thank you both for making this edition possible.
 
 Mac Edition is maintained by [arkitekt13](https://github.com/arkitekt13).
 
-**Mac Edition 1.0.5 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
+**Mac Edition 1.0.6 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
 The map, scripting and ROM utility features below are included in the release.
 
 See the [feature and accomplishment summary](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf).
@@ -22,14 +22,14 @@ Maintainers can follow the [signing and notarization guide](docs/MAC_SIGNING.md)
 
 ### Option 1: Download the app
 
-**[Download Mac Edition 1.0.5 for Apple Silicon](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/download/v1.0.5/HexManiacAdvance-MacEdition-1.0.5-osx-arm64.zip)** · [Release notes and checksum](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.5)
+**[Download Mac Edition 1.0.6 for Apple Silicon](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/download/v1.0.6/HexManiacAdvance-MacEdition-1.0.6-osx-arm64.zip)** · [Release notes and checksum](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.6)
 
 1. Download the **Apple Silicon / arm64** ZIP for an M-series Mac.
 2. Open Downloads. If the ZIP has not unpacked automatically, double-click it.
 3. Drag **HexManiacAdvance.app** into **Applications**.
 4. Open the app from Applications, click **Open ROM**, and choose your `.gba` file.
 
-**1.0.5 adds Pokédex form editing for SCADE and SCADE + Ikarus and improves description editing.** Save your work and quit HMA before replacing the app. [1.0.5 notes](docs/RELEASE_NOTES_1.0.5.md).
+**1.0.6 adds Regional Pokédex display-order editing for SCADE and SCADE + Ikarus.** Save your work and quit HMA before replacing the app. [1.0.6 notes and TOML instructions for existing projects](docs/RELEASE_NOTES_1.0.6.md).
 
 The release is **Developer ID signed and Apple-notarized**. No .NET installation is needed.
 Game ROMs and emulators are not included. Keep your project's `.gba` and matching `.toml` together.
@@ -113,7 +113,7 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 
 See the [accomplishments PDF](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf) for a grouped summary and measured improvements, or the [detailed changelog](CodexChanges.md) for individual fixes and validation.
 
-The 1.0.5 source passed **91 groups / 25,427 assertions** with zero failures or skips. The signed runtime passed another **871 lifecycle assertions**, and the public ZIP matches the notarized archive. See the [release verification record](tests/MacPackaging/notarization-1.0.5-verification.json).
+The 1.0.6 source passed **91 groups / 25,428 assertions** with zero failures or skips. The signed runtime passed another **871 lifecycle assertions**, and the public ZIP matches the notarized archive. See the [release verification record](tests/MacPackaging/notarization-1.0.6-verification.json).
 
 ## Help
 

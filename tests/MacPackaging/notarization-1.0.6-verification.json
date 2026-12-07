@@ -1,0 +1,33 @@
+{
+  "app_version": "1.0.6",
+  "core_metadata_version": "0.6.1",
+  "tag_commit": "aed46ad6d4c3544e29c1200f27b9cb8fd0f03323",
+  "implementation_commit": "397f20713e04f11dccd23ac6e2036703e881bae9",
+  "release_url": "https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.6",
+  "published_at": "2026-12-07T01:46:37Z",
+  "notarization": {
+    "status": "Accepted",
+    "submission": "de995a4a-0420-46d3-9adb-a1af499e9e51",
+    "issues": null
+  },
+  "package": {
+    "file": "HexManiacAdvance-MacEdition-1.0.6-osx-arm64.zip",
+    "bytes": 73227941,
+    "sha256": "3482cf5069f59b5970d8e4b02dc2a98556ae70344a6fe031d62e5c5c22d9d3ce",
+    "public_download_matches": true,
+    "gatekeeper_after_extraction": "accepted; Notarized Developer ID",
+    "roms_or_saves_included": false
+  },
+  "checks": {
+    "mac_groups": 91,
+    "mac_assertions": 25428,
+    "scade_ikarus_real_rom_assertions": 86,
+    "signed_runtime_lifecycle_assertions": 871,
+    "signed_bundle_metadata_assertions": 18
+  },
+  "public_update_probe": {
+    "released_1.0.5_detects_1.0.6": true,
+    "1.0.6_repeats_notice": false
+  },
+  "coverage_limit": "Verification covered the editor and ROM bytes on disposable projects. The Regional Pok\u00e9dex was not replayed in mGBA for this release."
+}

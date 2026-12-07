@@ -4042,3 +4042,5 @@ Release verification: All 91 Mac groups passed with 25,427 assertions and no ski
 | docs/RELEASE_NOTES_1.0.6.md | 8 | Show how to add the one new definition to an existing project TOML. |
 
 Mac Edition moves to 1.0.6 with Core/TOML at 0.6.1. Both patches retain their existing hashes.
+
+Release verification: All 91 Mac groups passed with 25,428 assertions and no skips. The installer passed 86 real-ROM assertions, and the signed package passed 871 lifecycle and 18 metadata assertions. PR 22 was merged and 1.0.6 published. The public archive matches the notarized ZIP, and the released 1.0.5 updater detects 1.0.6. See tests/MacPackaging/notarization-1.0.6-verification.json.

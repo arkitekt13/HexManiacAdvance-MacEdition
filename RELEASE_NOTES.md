@@ -2,7 +2,7 @@
 
 SCADE and SCADE + Ikarus now expose the Regional Pokédex display order in the Table editor. The release notes include the TOML entry for existing projects.
 
-[1.0.6 notes](docs/RELEASE_NOTES_1.0.6.md)
+[Download 1.0.6](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.6) · [1.0.6 notes and TOML instructions](docs/RELEASE_NOTES_1.0.6.md)
 
 ---
 

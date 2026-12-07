@@ -231,9 +231,9 @@ try {
    var bundled = ScadePackage.Load(ScadePackage.DefaultDirectory, out reason);
    Check(bundled != null && bundled.Version == "2026-11-15", "actual SCADE package included and valid");
    var suppliedTomlPath = Path.Combine(ScadePackage.DefaultDirectory, "SCADE.toml");
-   Check(Hash(File.ReadAllBytes(suppliedTomlPath)).Equals("67C155088184AC1B965C8D3B78F02CF41ABCC733394607169292CD32F53A7C35"), "shipped TOML matches the reviewed SCADE metadata with Pokédex forms");
+   Check(Hash(File.ReadAllBytes(suppliedTomlPath)).Equals("8DA6471D8233835B13B2DC06BE603ECD713C8F5FE71FB160418BA2FC2310C38B"), "shipped TOML matches the reviewed SCADE metadata with Regional display order");
    var supplied = new StoredMetadata(File.ReadAllLines(suppliedTomlPath));
-   Check(supplied.NamedAnchors.Count == 559 && supplied.Lists.Count == 79 && supplied.Version == "99.0.0", "actual TOML parsed with creator definitions");
+   Check(supplied.NamedAnchors.Count == 560 && supplied.Lists.Count == 79 && supplied.Version == "99.0.0", "actual TOML parsed with creator definitions");
    Check(!StoredMetadata.NeedVersionUpdate(supplied.Version, editor.Singletons.MetadataInfo.VersionNumber), "actual TOML will not be upgraded from defaults");
    Application.Current.Resources["FileSystem"] = fs;
    App.UpdateThemeDictionary(Application.Current.Resources, editor.Theme);

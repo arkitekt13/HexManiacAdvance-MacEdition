@@ -1,3 +1,11 @@
+# Mac Edition 1.0.7
+
+HMA offers to add the Regional Pokédex table when it opens an older supported SCADE or SCADE + Ikarus project that is missing it.
+
+[1.0.7 notes](docs/RELEASE_NOTES_1.0.7.md)
+
+---
+
 # Mac Edition 1.0.6
 
 SCADE and SCADE + Ikarus now expose the Regional Pokédex display order in the Table editor. The release notes include the TOML entry for existing projects.

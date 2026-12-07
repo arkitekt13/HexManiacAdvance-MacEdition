@@ -133,6 +133,7 @@ try {
  var window=new MainWindow { FileSystem=menuFs,Editor=menuEditor };window.Show();Dispatcher.UIThread.RunJobs();
  var vanilla=Items(NativeMenu.GetMenu(window)).Single(i=>Equals(i.Header,"Ikarus Visual Upgrade — Vanilla FireRed…"));
  var experimental=Items(NativeMenu.GetMenu(window)).Single(i=>Equals(i.Header,ScadeIkarusPackage.Title+"…"));
+ var dexUpgrade=Items(NativeMenu.GetMenu(window)).Single(i=>Equals(i.Header,"Add Regional Dex Table"));
  Check(!vanilla.IsEnabled && !experimental.IsEnabled,"undersized fake ROM cannot enable either production route");
  fixture.Model.ExpandData(new ModelDelta(),16*1024*1024-1);
  window.Editor=null;window.Editor=menuEditor;Dispatcher.UIThread.RunJobs();
@@ -140,6 +141,7 @@ try {
  fixture.Model.ExpandData(new ModelDelta(),32*1024*1024-1);
  window.Editor=null;window.Editor=menuEditor;Dispatcher.UIThread.RunJobs();
  Check(!vanilla.IsEnabled && !experimental.IsEnabled,"unsupported expanded base enables neither route");
+ Check(!dexUpgrade.IsEnabled && !window.FindControl<Border>("ScadeDexNotice").IsVisible, "unsupported expanded ROM has no Dex upgrade offer");
  var dialog=new IkarusUpgradeDialog(bundled.Credits,true);
  Check(dialog.Title==ScadeIkarusPackage.Title && dialog.FindControl<TextBlock>("CompatibilityText").Text.Contains("unverified"),"experimental warning visible");
  Check(dialog.FindControl<TextBlock>("WorkflowText").Text.Contains("source ROM and TOML stay unchanged"),"new copy workflow explained");
@@ -205,7 +207,7 @@ try {
   realView.ChangeHistory.ChangeCompleted();realView.Save.Execute(realFs);
   var saved=new StoredMetadata(File.ReadAllLines(Path.ChangeExtension(realPath,".toml")));
   Check(supplied.NamedAnchors.All(a=>saved.NamedAnchors.Any(b=>a.Name==b.Name && a.Address==b.Address && a.Format==b.Format)),"real Save retains all 643 definitions");
-  realWindow.Editor=null;realWindow.Close();realEditor.CloseAll.Execute(realFs);
+  realEditor.CloseAll.Execute(realFs);
   realView=realEditor.OpenFileAsync(new LoadedFile(realPath,File.ReadAllBytes(realPath))).GetAwaiter().GetResult();Wait(realView);
   CheckDexTables(realView);
   Check(supplied.NamedAnchors.All(a=>realView.Model.GetAddressFromAnchor(new NoDataChangeDeltaModel(),-1,a.Name)==a.Address),"all real definitions reopen at correct addresses");
@@ -218,7 +220,96 @@ try {
    expected[displayOrder + slot * 2 + 1] = (byte)(species >> 8);
   }
   Check(realView.Model.RawData.SequenceEqual(expected), "Regional edits preserve all other ROM bytes, including the National mapping and stats");
+  Check(!realWindow.FindControl<Border>("ScadeDexNotice").IsVisible, "a project with the shipped display-order definition has no upgrade offer");
+
+  string RemoveDisplayOrder(string text) {
+   text = text.Replace("\r\n", "\n");
+   var before = text.IndexOf("[[NamedAnchors]]\nName = '''data.pokedex.displayorder'''", StringComparison.Ordinal);
+   var after = text.IndexOf("[[NamedAnchors]]", before + 1, StringComparison.Ordinal);
+   return text.Remove(before, after - before);
+  }
+  foreach (var (build, rom) in new[] { ("SCADE", fresh), ("Ikarus", corrected) }) {
+   var legacyPath = Path.Combine(root, build + " older edited project.gba");
+   var legacyToml = Path.ChangeExtension(legacyPath, ".toml");
+   var currentName = build == "SCADE" ? "SCADE.toml" : "Ikarus-SCADE.toml";
+   var currentDirectory = build == "SCADE" ? ScadePackage.DefaultDirectory : ScadeIkarusPackage.DefaultDirectory;
+   var legacyText = RemoveDisplayOrder(File.ReadAllText(Path.Combine(currentDirectory, currentName)));
+   const string customAnchor = "test.project.custom";
+   legacyText += "\n[[NamedAnchors]]\nName = '''test.project.custom'''\nAddress = 0x1FF0000\nFormat = '''[value.]1'''\nDefaultHash = ''''''\n";
+   var edited = rom.ToArray();
+   edited[0x1FF0000] = 42;
+   File.WriteAllBytes(legacyPath, edited);
+   File.WriteAllText(legacyToml, legacyText);
+   var oldView = realEditor.OpenFileAsync(new LoadedFile(legacyPath, edited.ToArray())).GetAwaiter().GetResult();Wait(oldView);
+   Dispatcher.UIThread.RunJobs();
+   var notice = realWindow.FindControl<Border>("ScadeDexNotice");
+   var addButton = realWindow.FindControl<Button>("AddScadeDexButton");
+   var menuItem = Items(NativeMenu.GetMenu(realWindow)).Single(i => Equals(i.Header, "Add Regional Dex Table"));
+   Check(SpinWait.SpinUntil(() => {
+    Dispatcher.UIThread.RunJobs();
+    return notice.IsVisible && menuItem.IsEnabled;
+   }, TimeSpan.FromSeconds(2)), build + " older edited project gets the upgrade offer");
+   Check(File.ReadAllText(legacyToml) == legacyText && oldView.ChangeHistory.IsSaved, "detection leaves old TOML and project history alone");
+   addButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Check(!notice.IsVisible && !menuItem.IsEnabled && oldView.IsMetadataOnlyChange, "accepting stages only metadata and clears the offer");
+   Check(File.ReadAllText(legacyToml) == legacyText, "accepting the offer leaves TOML alone until save");
+   CheckDexTables(oldView);
+   Check(oldView.Model.RawData.SequenceEqual(edited), "upgrade leaves every ROM byte intact");
+   oldView.Undo.Execute(null);
+   Check(ScadeDexMetadata.CanAdd(oldView), "undo removes only the added anchor");
+   oldView.Redo.Execute(null);
+   CheckDexTables(oldView);
+   oldView.Save.Execute(realFs);
+   var persisted = new StoredMetadata(File.ReadAllLines(legacyToml));
+   Check(persisted.NamedAnchors.Count(a => a.Name == ScadeDexMetadata.AnchorName) == 1, "save writes exactly one display-order definition");
+   Check(persisted.NamedAnchors.Any(a => a.Name == customAnchor && a.Address == 0x1FF0000 && a.Format == "[value.]1"), "save preserves the project's custom anchor");
+   Check(File.ReadAllBytes(legacyPath).SequenceEqual(edited), "normal save preserves the existing ROM content");
+   var reopened = realEditor.OpenFileAsync(new LoadedFile(legacyPath, edited.ToArray())).GetAwaiter().GetResult();Wait(reopened);
+   Dispatcher.UIThread.RunJobs();
+   CheckDexTables(reopened);
+   Check(!notice.IsVisible && !menuItem.IsEnabled, "reopening an upgraded project does not show the offer again");
+
+   var badLayout = edited.ToArray();
+   badLayout[0x160D560] ^= 2;
+   var unknownPath = Path.Combine(root, build + " unknown layout.gba");
+   File.WriteAllText(Path.ChangeExtension(unknownPath, ".toml"), legacyText);
+   var unrecognized = realEditor.OpenFileAsync(new LoadedFile(unknownPath, badLayout)).GetAwaiter().GetResult();Wait(unrecognized);
+   Check(!ScadeDexMetadata.CanAdd(unrecognized), "repointed Regional list is excluded");
+   var conflictingText = legacyText + "\n[[NamedAnchors]]\nName = '''test.project.overlap'''\nAddress = 0x1A8E120\nFormat = '''[value:]1'''\nDefaultHash = ''''''\n";
+   var conflictPath = Path.Combine(root, build + " conflicting format.gba");
+   File.WriteAllText(Path.ChangeExtension(conflictPath, ".toml"), conflictingText);
+   var conflict = realEditor.OpenFileAsync(new LoadedFile(conflictPath, edited.ToArray())).GetAwaiter().GetResult();Wait(conflict);
+   Check(!ScadeDexMetadata.CanAdd(conflict), "an overlapping custom format is preserved");
+
+   if (build == "SCADE") {
+    var externalPath = Path.Combine(root, "Existing external definition.gba");
+    var externalToml = Path.ChangeExtension(externalPath, ".toml");
+    File.WriteAllText(externalToml, legacyText);
+    var external = realEditor.OpenFileAsync(new LoadedFile(externalPath, edited.ToArray())).GetAwaiter().GetResult();Wait(external);
+    Check(SpinWait.SpinUntil(() => {
+     Dispatcher.UIThread.RunJobs();
+     return notice.IsVisible;
+    }, TimeSpan.FromSeconds(2)), "older project offers the upgrade before an external edit");
+    var externalText = legacyText + "\n[[NamedAnchors]]\nName = '''data.pokedex.displayorder'''\nAddress = 0x1A8E11E\nFormat = '''[species:data.pokemon.names]1025'''\nDefaultHash = ''''''\n";
+    File.WriteAllText(externalToml, externalText);
+    addButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Check(external.ChangeHistory.IsSaved && File.ReadAllText(externalToml) == externalText,
+     "the offer preserves a display-order definition saved externally after opening");
+
+    var dismissedPath = Path.Combine(root, "Dismissed offer.gba");
+    File.WriteAllText(Path.ChangeExtension(dismissedPath, ".toml"), legacyText);
+    var dismissed = realEditor.OpenFileAsync(new LoadedFile(dismissedPath, edited.ToArray())).GetAwaiter().GetResult();Wait(dismissed);
+    Check(SpinWait.SpinUntil(() => {
+     Dispatcher.UIThread.RunJobs();
+     return notice.IsVisible;
+    }, TimeSpan.FromSeconds(2)), "a different older project gets its own offer");
+    realWindow.FindControl<Button>("DismissScadeDexButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Check(!notice.IsVisible && menuItem.IsEnabled && dismissed.ChangeHistory.IsSaved, "dismiss keeps the Utilities action available without editing");
+   }
+  }
   Check(Hash(fresh)==freshBefore && Hash(File.ReadAllBytes(args[1]))==originalHash,"real source bytes and original file unchanged");
+  realWindow.Editor = null;
+  realWindow.Close();
   realEditor.CloseAll.Execute(realFs);
  }
 } finally { Directory.Delete(root,true); }

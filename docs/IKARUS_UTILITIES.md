@@ -1,6 +1,6 @@
 # Ikarus utility paths
 
-Mac Edition 1.0.2, November 17, 2026. No general SCADE/Ikarus compatibility is claimed for the original IPS.
+Mac Edition provides separate Ikarus utilities for vanilla FireRed and the exact supported SCADE base.
 
 ## Vanilla FireRed
 
@@ -29,7 +29,7 @@ It is not a repair tool for an existing project patched with the original IPS.
 4. HMA verifies the patched output and installs `YourName.gba` alongside
    `YourName.toml` before opening the new project. The source pair is unchanged.
 
-The new TOML retains all 556 original SCADE named definitions and 79 lists and
+The new TOML retains the bundled SCADE definitions, including its Pokédex tables, and
 adds 83 definitions to identify/reserve relocated graphics. Existing ROMs or TOML
 files are never overwritten. Cancellation before choosing a path writes nothing.
 Normal publication failures remove this operation's staged files and matching

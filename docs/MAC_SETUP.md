@@ -59,8 +59,7 @@ a paragraph/page break. Overflow warnings are visual guidance, not automatic tex
 
 ## Apply the Ikarus Visual Upgrade
 
-Mac Edition 1.0.2 provides separate paths. **Do not apply the original Ikarus IPS to SCADE**; its graphics region
-overlaps expanded sprite data.
+Choose the utility for your ROM base. Use the SCADE-specific utility for SCADE projects because the original IPS overlaps expanded sprite data.
 
 1. Open a **16 MiB English FireRed 1.0/1.1 vanilla-based** project.
 2. Choose **Utilities > Ikarus Visual Upgrade — Vanilla FireRed…** and read the confirmation.
@@ -91,9 +90,9 @@ credits are also available in the confirmation dialog.
 
 Your source stays untouched. The exact source checksum is required; edited projects,
 different SCADE versions and already-patched output are rejected. This does not repair
-a project previously patched using the original IPS. All 556 SCADE anchors and 79 lists
-remain, with 83 relocation/reservation definitions added. Broader gameplay remains
-experimental; see [requirements and coverage](IKARUS_UTILITIES.md).
+a project previously patched using the original IPS. The TOML includes the bundled SCADE
+definitions and adds 83 entries for relocated graphics and reserved space. For gameplay
+coverage, see [requirements and testing limits](IKARUS_UTILITIES.md).
 
 ## Create a SCADE ROM base
 
@@ -112,10 +111,13 @@ discard pending/rejected script edits before using the utility. Keep the TOML
 beside the new ROM when moving or sharing your project. General BPS import is
 not enabled by this feature. See [asset/version details](../OptionalAssets/SCADE/README.md).
 
-## Create the Tutorial Village project
+## Edit the SCADE Regional Pokédex
 
-The **Utilities > Create Tutorial ROM…** action stays disabled until the finished
-tutorial patch and matching definitions are included in a build.
+Press **Command-G** and open `data.pokedex.displayorder` to edit which species or form appears in each Regional slot. Use the National Dex reorder tool for National numbering.
+
+If an existing supported SCADE or SCADE + Ikarus project is missing the table, choose **Add Regional Dex Table** in the notice or under **Utilities**, then save to keep it in your project TOML. [Project upgrade notes](RELEASE_NOTES_1.0.7.md).
+
+## Create the Tutorial Village project
 
 1. Open an **unmodified English FireRed 1.1** ROM. The complete ROM hash must match;
    FireRed 1.0, edited ROMs and other games are rejected.
@@ -133,8 +135,8 @@ See [release asset instructions](../OptionalAssets/Tutorial/README.md).
 
 On startup, Mac Edition checks this project's published GitHub releases, at most once per day.
 A newer stable release with a compatible Mac download shows an **Update available** notice.
-Choose **View Update** to open the releases page, or **Dismiss** to hide it for this session;
-**Help > Update** remains available. Nothing downloads or installs automatically.
+Choose **View Update** to open the releases page or **Dismiss** to hide it for this session.
+You can also open the page from **Help → View Available Update**.
 Offline checks fail quietly. Pushing changes to a branch does not create an update.
 
 Mac Edition uses its own release numbering, starting at **1.0.0**; your project's existing
@@ -167,5 +169,4 @@ Choose **Help > Check for Updates…** to check immediately, even if startup che
 earlier today. The banner reports whether a newer release is available, your app
 is up to date, or the check failed and should be retried. **View Available Update**
 opens this fork's release page; it does not install anything automatically.
-Startup checks still use a daily cache. Earlier 1.0.0/1.0.1 apps lack the manual
-button; download 1.0.2 to obtain it.
+Startup checks use a daily cache. For a manual download, use the [latest release](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/latest).

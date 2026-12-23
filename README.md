@@ -13,7 +13,7 @@ working Mac port. Thank you both for making this edition possible.
 Mac Edition is maintained by [arkitekt13](https://github.com/arkitekt13).
 
 **Mac Edition 1.0.7 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
-The map, scripting and ROM utility features below are included in the release.
+Version 1.0.7 helps existing SCADE projects add the Regional Dex table through HMA. See the [1.0.7 release notes](docs/RELEASE_NOTES_1.0.7.md).
 
 See the [feature and accomplishment summary](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf).
 Maintainers can follow the [signing and notarization guide](docs/MAC_SIGNING.md) for future releases.
@@ -22,14 +22,14 @@ Maintainers can follow the [signing and notarization guide](docs/MAC_SIGNING.md)
 
 ### Option 1: Download the app
 
-**[Download Mac Edition 1.0.7 for Apple Silicon](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/download/v1.0.7/HexManiacAdvance-MacEdition-1.0.7-osx-arm64.zip)** · [Release notes and checksum](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.7)
+**[Download the latest Mac Edition for Apple Silicon](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/latest)** · [Release history](RELEASE_NOTES.md)
 
 1. Download the **Apple Silicon / arm64** ZIP for an M-series Mac.
 2. Open Downloads. If the ZIP has not unpacked automatically, double-click it.
 3. Drag **HexManiacAdvance.app** into **Applications**.
 4. Open the app from Applications, click **Open ROM**, and choose your `.gba` file.
 
-**1.0.7 offers to add the missing Regional Dex table when you open an existing supported SCADE or SCADE + Ikarus project.** Save your work and quit HMA before replacing the app. [1.0.7 notes](docs/RELEASE_NOTES_1.0.7.md).
+Save your work and quit HMA before replacing the app. To check for an update from HMA, choose **Help → Check for Updates…**.
 
 The release is **Developer ID signed and Apple-notarized**. No .NET installation is needed.
 Game ROMs and emulators are not included. Keep your project's `.gba` and matching `.toml` together.
@@ -56,17 +56,16 @@ dotnet run --project src/HexManiac.Avalonia/HexManiac.Avalonia.csproj
 Keep Terminal open while using this version. To launch it again later, repeat steps 5–6.
 If a command fails, see [source launch troubleshooting](docs/MAC_SETUP.md#source-launch-troubleshooting).
 
-## Included in Mac Edition 1.0.2
+## Features
 
 ### ROM utilities
 
-All three utilities are implemented and included under **Utilities** in the released app.
-
 - **SCADE ROM base utility** - Start your own FireRed hack with a feature-rich ROM base built on expanded CFRU (Complete FireRed Upgrade) and DPE (Dynamic Pokémon Expansion), with additional features and fixes by [ShinyMiner & Team](https://github.com/Shiny-Miner/CFRU-expansion). HMA applies the patch to your exact unmodified English FireRed 1.0 ROM and installs the matching editor definitions (TOML) beside it automatically.
-- **Ikarus Visual Upgrade** - Apply the reviewed visual and map upgrade to an English FireRed project after creating a verified named ROM/TOML backup, with Undo/Redo available.
+- **Ikarus Visual Upgrade for vanilla FireRed** - Apply the visual and map upgrade to a 16 MiB English FireRed 1.0 or 1.1 vanilla-based project after creating a verified ROM/TOML backup. Undo and Redo are available.
+- **Ikarus Visual Upgrade for SCADE (Experimental)** - Create a new ROM and matching TOML from the exact fresh output of the bundled SCADE utility. This path uses a relocated graphics patch with limited gameplay testing. [Utility requirements and testing limits](docs/IKARUS_UTILITIES.md).
 - **Tutorial Village** - Create the supplied tutorial as a new ROM and matching TOML from exact unmodified English FireRed 1.1. Explore its map, NPCs and event scripts as editable examples; the original base stays unchanged.
 
-Ikarus changes some map layouts and behaviors as well as graphics and is recommended for unedited or minimally edited projects. **Do not apply the original Ikarus IPS to SCADE:** its added graphics overlap SCADE sprite data. Mac Edition 1.0.2 separates a 16 MiB vanilla FireRed path from an exact-base **SCADE experimental** path that creates a new ROM with matching definitions. See [utility requirements and testing limits](docs/IKARUS_UTILITIES.md). Tutorial Village includes its finished IPS and matching metadata; users supply their own clean base ROM.
+Ikarus changes some map layouts and behaviors as well as graphics. Start with a fresh or minimally edited vanilla project for the vanilla path. Use the SCADE-specific utility for SCADE projects because the original IPS overlaps expanded sprite data.
 
 ### Utility credits
 
@@ -78,6 +77,12 @@ Ikarus changes some map layouts and behaviors as well as graphics and is recomme
 The Ikarus fixed release includes bug fixes by **LibertyTwins**. Full contributor credits
 and creator notes are preserved with the bundled utilities; HMA provides their installation workflow.
 
+### SCADE Pokédex editing
+
+- **Pokémon forms** - Edit alternate form categories, descriptions, heights, and weights. The description editor wraps long lines and places the scrollbar beside the text. [Pokédex form editing notes](docs/RELEASE_NOTES_1.0.5.md).
+- **Regional Pokédex order** - Open `data.pokedex.displayorder` with Command-G to choose which species or form appears in each slot. Use the National Dex reorder tool to change National numbering separately. [Regional display order notes](docs/RELEASE_NOTES_1.0.6.md).
+- **Existing projects** - When a supported SCADE or SCADE + Ikarus project is missing the Regional Dex table, choose **Add Regional Dex Table** from the notice or **Utilities**. Save normally to keep the definition in your existing TOML. [Project upgrade notes](docs/RELEASE_NOTES_1.0.7.md).
+
 ### Map editing
 
 - **Trackpad panning and zoom** - Pan with Option-drag and zoom with the on-screen minus/plus buttons.
@@ -88,6 +93,7 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 - **Steady border editing** - Paint border blocks without the panel repeatedly closing and reopening.
 - **Reachable editor controls** - Scrollbars leave room for field arrows, tile flip controls stay clickable, and Block ID stays in place.
 - **Reliable map edits** - Fixes cover interrupted drags, copied blocks, movement permissions, conditional map-script rows and Undo/Redo.
+- **Keyboard map navigation** - Type successive letters in **Quick Goto** to narrow the list, then press Enter to open the selected map. [Navigation notes](docs/RELEASE_NOTES_1.0.4.md).
 
 ### Scripting
 
@@ -104,7 +110,8 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 ### Everyday Mac use
 
 - **Mac keyboard and mouse controls** - Command-C/X/V work in the active text field, and Control-click opens context menus.
-- **Ready-to-type navigation** - Command-G opens Go To with the search field focused, including after changing ROM tabs.
+- **Ready-to-type navigation** - Command-G focuses Go To and preserves the first character as the panel expands. [Navigation notes](docs/RELEASE_NOTES_1.0.4.md).
+- **Searchable dropdowns** - Type or delete text in Pokémon, Items, Moves, and Trainers selectors, and jump to offscreen matches in list-only dropdowns. [Dropdown notes](docs/RELEASE_NOTES_1.0.3.md).
 - **Tutorial Village welcome image** - A faded map background introduces the project while keeping the welcome actions clear.
 - **Easier field editing** - Short fields select their contents when reached with Tab, and encounter suggestions support mouse selection.
 - **Check for Updates** - Use Help for an immediate uncached check; available, up-to-date and retry feedback is shown without installing anything automatically.

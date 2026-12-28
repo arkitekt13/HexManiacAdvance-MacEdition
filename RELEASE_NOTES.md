@@ -1,3 +1,11 @@
+# Mac Edition 1.0.10
+
+Side-by-side ROM comparison is restored on Mac, and Diff Since Last Save selects the correct changed range when limited to one result.
+
+[Download 1.0.10](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.10) · [1.0.10 notes](docs/RELEASE_NOTES_1.0.10.md)
+
+---
+
 # Mac Edition 1.0.9
 
 Export Backup includes pending script edits and confirms success after the ROM and TOML are written.

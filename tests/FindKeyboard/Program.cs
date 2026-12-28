@@ -11,6 +11,7 @@ using HavenSoft.HexManiac.Core;
 using HavenSoft.HexManiac.Core.Models;
 using HavenSoft.HexManiac.Core.Models.Runs;
 using HavenSoft.HexManiac.Core.ViewModels;
+using HavenSoft.HexManiac.Performance;
 using HavenSoft.HexManiac.Review;
 
 AppBuilder.Configure<App>().UseStandardRuntimePlatformSubsystem().UseSkia()
@@ -34,6 +35,7 @@ first.View.Tools.SelectedIndex=0;second.View.Tools.SelectedIndex=0;
 first.Dispatch.Flush();second.Dispatch.Flush();
 var beforeFirst=first.State();var beforeSecond=second.State();
 var diskFirst=File.ReadAllBytes(first.FileName);var diskSecond=File.ReadAllBytes(second.FileName);
+var sidecarFirst=File.ReadAllBytes(first.MetadataFile);var sidecarSecond=File.ReadAllBytes(second.MetadataFile);
 var owner=new EditorViewModel(first.FileSystem,InstantDispatch.Instance);owner.Add(first.View);owner.Add(second.View);owner.SelectedIndex=0;owner.SearchAllFiles=false;
 Application.Current.Resources["FileSystem"]=first.FileSystem;App.UpdateThemeDictionary(Application.Current.Resources,owner.Theme);
 var window=new MainWindow{Width=1200,Height=800,FileSystem=first.FileSystem,Editor=owner};window.Resources["FileSystem"]=first.FileSystem;window.Show();owner.GotoViewModel.ControlVisible=false;
@@ -121,6 +123,14 @@ scrolling.Close.Execute(null);Pump();Check(!Enumerable.Range(0,owner.Count).Any(
 owner.SelectedIndex=0;Pump();Key(PhysicalKey.F3);var a=Address(first.View);Key(PhysicalKey.F3);var b=Address(first.View);
 Check(a!=b&&a>=0x7400&&b>=0x7400,"F3 still cycles through the matching locations");
 Key(PhysicalKey.F3,RawInputModifiers.Shift);Check(Address(first.View)==a,"Shift-F3 moves back through results");
+for(int i=0;i<6;i++)Key(PhysicalKey.F3);
+Query("poliwhirl");Key(PhysicalKey.Enter);
+Key(PhysicalKey.F3);Key(PhysicalKey.F3,RawInputModifiers.Shift);
+Check(ReferenceEquals(owner.SelectedTab,first.View)&&Address(first.View)==0x7000&&first.View.ConvertViewPointToAddress(first.View.SelectionEnd)==0x7008,
+ "Find Next and Previous stay on the single match after cycling a larger result set");
+Query("NO_SUCH_POKEMON");Key(PhysicalKey.Enter);
+Check(!owner.FindNext.CanExecute(null)&&!owner.FindPrevious.CanExecute(null),"a no-match search clears navigation to previous hits");
+owner.ClearError.Execute(null);
 Query("poliwhirl");Key(PhysicalKey.Escape);Check(!owner.FindControlVisible,"Escape still dismisses Find without submitting");
 Query("poliwhirl");
 var other=new TextBox{Text="other field",AcceptsReturn=true,Width=150};window.FindControl<StackPanel>("FindPanel").Children.Add(other);Pump();other.Focus();Key(PhysicalKey.Enter);
@@ -129,4 +139,40 @@ window.FindControl<StackPanel>("FindPanel").Children.Remove(other);box.Focus();K
 Check(beforeFirst.EqualsModel(first)&&beforeSecond.EqualsModel(second),"all searches preserve both ROMs and their project metadata");
 Check(first.View.ChangeHistory.IsSaved&&second.View.ChangeHistory.IsSaved&&!first.View.Undo.CanExecute(null)&&!second.View.Undo.CanExecute(null),"searching creates no edit or Undo entry");
 Check(first.Saves==0&&second.Saves==0&&File.ReadAllBytes(first.FileName).SequenceEqual(diskFirst)&&File.ReadAllBytes(second.FileName).SequenceEqual(diskSecond),"search input never saves or changes project files");
+Check(File.ReadAllBytes(first.MetadataFile).SequenceEqual(sidecarFirst)&&File.ReadAllBytes(second.MetadataFile).SequenceEqual(sidecarSecond),
+ "search leaves both on-disk TOML sidecars intact");
+
+var mapFixture=new SyntheticMapFixture(24,20);
+const int mapMatch=0x19000;
+new NoTrackChange().ChangeData(mapFixture.Model,mapMatch,new byte[]{0xCA,0xFE,0xF0,0x0D,0x17,0x23});
+// Map View opens bank 3 by default. Point the fabricated bank slots at the fixture map.
+var mapSetup=new ModelDelta();
+foreach(var address in new[]{0x104,0x108,0x10C})mapFixture.Model.WritePointer(mapSetup,address,0x110);
+var bankFormat=mapFixture.Model.GetNextRun(0x100).FormatString;
+var bankError=ArrayRun.TryParse(mapFixture.Model,bankFormat[..^1]+"4",0x100,SortedSpan<int>.None,out var banks);
+Check(!bankError.HasError,"the fabricated Map View bank table parses");
+mapFixture.Model.ObserveAnchorWritten(new NoDataChangeDeltaModel(),"data.maps.banks",banks);
+((IList<GotoShortcutModel>)mapFixture.Model.GotoShortcuts).Add(new("synthetic.layout","data.maps.banks/3/maps/0/map/0/layout/","Maps"));
+var mapSource=new ViewPort("find-map-fixture.bin",mapFixture.Model,InstantDispatch.Instance,new Singletons(),
+ tutorials:owner.MapTutorials,fs:first.FileSystem);
+mapSource.InitializationWorkload.GetAwaiter().GetResult();
+var mapper=mapSource.MapEditor??throw new InvalidOperationException("Map fixture did not produce a Map View.");
+owner.Add(mapper);Pump();
+var mapBytes=mapSource.Model.RawData.ToArray();
+string[] MapMetadata()=>mapSource.Model.ExportMetadata(null,mapSource.Singletons.MetadataInfo).Serialize();
+var mapMetadata=MapMetadata();
+Check(ReferenceEquals(owner.SelectedTab,mapper)&&window.GetVisualDescendants().OfType<MapTab>().Any(t=>t.IsEffectivelyVisible),
+ "the selected tab renders Map View before searching");
+owner.SearchAllFiles=false;Query("CA FE F0 0D 17 23");Key(PhysicalKey.Enter);
+Check(ReferenceEquals(owner.SelectedTab,mapSource)&&Address(mapSource)==mapMatch&&mapSource.ConvertViewPointToAddress(mapSource.SelectionEnd)==mapMatch+5,
+ "Current File Find from Map View opens and selects the owning ROM's match, even without an open hex tab");
+owner.SelectedIndex=Enumerable.Range(0,owner.Count).Single(i=>ReferenceEquals(owner[i],mapper));Pump();
+Key(PhysicalKey.F3);
+Check(ReferenceEquals(owner.SelectedTab,mapSource)&&Address(mapSource)==mapMatch,"Find Next from Map View uses the owning ROM's hits");
+owner.SelectedIndex=Enumerable.Range(0,owner.Count).Single(i=>ReferenceEquals(owner[i],mapper));Pump();
+owner.SearchAllFiles=true;Query("CA FE F0 0D 17 23");Key(PhysicalKey.Enter);
+Check(Results().ResultCount==2,"All Files Find from Map View searches both ROMs and counts the map's ROM only once");
+Check(mapSource.Model.RawData.SequenceEqual(mapBytes)&&MapMetadata().SequenceEqual(mapMetadata)&&
+ mapSource.ChangeHistory.IsSaved&&!mapSource.Undo.CanExecute(null)&&!mapSource.Redo.CanExecute(null),
+ "Find from Map View preserves bytes, metadata, saved status and history");
 window.Editor=null;window.Close();Console.WriteLine($"CHECKS_PASSED:{checks}");

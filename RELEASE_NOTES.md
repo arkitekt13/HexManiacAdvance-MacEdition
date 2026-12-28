@@ -1,3 +1,11 @@
+# Mac Edition 1.0.14
+
+When a recent project is unavailable, HMA shows the file path so you can locate or restore it and retry.
+
+[Download 1.0.14](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.14) · [1.0.14 notes](docs/RELEASE_NOTES_1.0.14.md)
+
+---
+
 # Mac Edition 1.0.13
 
 Open recent projects from the welcome screen and use parent folders to distinguish copies with the same filename.

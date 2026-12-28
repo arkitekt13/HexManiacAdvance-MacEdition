@@ -1540,6 +1540,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
             }));
          }
          NotifyPropertyChanged(nameof(RecentFileMenuEnabled));
+         NotifyPropertyChanged(nameof(RecentFileViewModels));
          NotifyPropertyChanged(nameof(WelcomeRecentFileViewModels));
       }
 

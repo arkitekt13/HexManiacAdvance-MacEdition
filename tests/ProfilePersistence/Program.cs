@@ -95,6 +95,10 @@ try{
  var nativeEntries = recentMenu.Menu!.Items.OfType<NativeMenuItem>().ToArray();
  Check(nativeEntries.Length == 5 && nativeEntries.Select(item => item.Command).SequenceEqual(recentEditor.RecentFileViewModels.Select(entry => entry.Open)),
     "File → Open Recent keeps all five project commands in order.");
+ var expectedHeaders = copies.Select(path => $"Village — {Path.GetDirectoryName(path)}")
+    .Concat(recentPaths.Skip(copies.Length).Select(path => Path.GetFileNameWithoutExtension(path))).ToArray();
+ Check(nativeEntries.Select(item => item.Header).SequenceEqual(expectedHeaders),
+    "File → Open Recent appends each parent path only to colliding names.");
  var nativeEntry = nativeEntries.Single(item => item.Command == rows[1].Command);
  var movedCopy = copies[1] + ".moved";
  File.Move(copies[1], movedCopy);
@@ -134,6 +138,10 @@ try{
  var reopenedOrder = new[] { copies[1], copies[0], recentPaths[2], recentPaths[3] };
  Check(welcome.IsEffectivelyVisible && Rows().Select(row => ((RecentFileViewModel)row.DataContext!).LongName).SequenceEqual(reopenedOrder),
     "Closing the project brings welcome back with the latest four projects and the opened copy first.");
+ var reorderedNativeMenu = recentMenu.Menu!.Items.OfType<NativeMenuItem>().ToArray();
+ Check(reorderedNativeMenu.Select(item => item.Header).SequenceEqual(new[] { expectedHeaders[1], expectedHeaders[0] }.Concat(expectedHeaders.Skip(2))) &&
+    reorderedNativeMenu.Select(item => item.Command).SequenceEqual(recentEditor.RecentFileViewModels.Select(entry => entry.Open)),
+    "File → Open Recent refreshes the disambiguated labels and their exact commands when recency changes.");
  recentWindow.Width = 500;
  recentWindow.Height = 400;
  LayoutWelcome();

@@ -4220,3 +4220,13 @@ Validation: The regression reproduced five welcome rows on 1.0.14. With the cap,
 | tests/MacPackaging/notarization-1.0.15-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
 
 Release verification: PRs 38 and 39 merged. The release reused 46 ProfilePersistence and 38 WelcomeScreen assertions. The signed assemblies passed all 46 profile assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.14 updater detects 1.0.15.
+
+## 302 — Distinguish same-named projects in File → Open Recent
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/Resources/MenuConverters.cs | 26 | Append parent paths to colliding native menu labels, comparing displayed names without regard to case. |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 1543 | Refresh the native submenu after the recent list changes. |
+| tests/ProfilePersistence/Program.cs | 98 | Verify duplicate and unique labels, exact command mapping, and menu refresh after reopening a project. |
+
+Validation: The regression reproduced identical native menu labels on 1.0.15. All 48 ProfilePersistence assertions passed with the fix.

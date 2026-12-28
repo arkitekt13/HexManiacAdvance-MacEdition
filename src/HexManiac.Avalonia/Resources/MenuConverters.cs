@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -9,6 +10,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using HavenSoft.HexManiac.AvaloniaUI.Controls;
 using HavenSoft.HexManiac.AvaloniaUI.Resources;
+using HavenSoft.HexManiac.Core.ViewModels;
 using HavenSoft.HexManiac.Core.ViewModels.Map;
 using CoreTheme = HavenSoft.HexManiac.Core.ViewModels.Theme;
 
@@ -23,12 +25,14 @@ public class RecentFilesMenuConverter : IValueConverter {
 
    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
       var menu = new NativeMenu();
-      if (value is not IEnumerable items) return menu;
+      if (value is not IEnumerable<RecentFileViewModel> items) return menu;
+      var entriesByName = items.ToLookup(item => item.ShortName, StringComparer.OrdinalIgnoreCase);
       foreach (var item in items) {
-         var type = item.GetType();
-         var header = type.GetProperty("ShortName")?.GetValue(item)?.ToString();
-         var command = type.GetProperty("Open")?.GetValue(item) as ICommand;
-         menu.Add(new NativeMenuItem(header ?? string.Empty) { Command = command });
+         var header = item.ShortName;
+         if (entriesByName[header].Count() > 1 && item.ParentFolder is { Length: > 0 } folder) {
+            header = $"{header} — {folder}";
+         }
+         menu.Add(new NativeMenuItem(header) { Command = item.Open });
       }
       return menu;
    }

@@ -4065,3 +4065,5 @@ Release verification: All 91 Mac groups passed with 25,430 assertions and no ski
 | tests/FindKeyboard/FindKeyboard.csproj | 8 | Reuse the fabricated map fixture for the Map View regression. |
 
 Validation: The expanded keyboard regression reproduces the F3 exception with the previous Core build and passes 64 assertions with the fix. FindKeyboard, GotoFocus, MapZoom, ScriptMapNavigation, SaveSafety, and ScriptWorkflowSafety pass 2,060 focused headless assertions. Searches preserve the tested ROM bytes, TOML sidecars, and Undo history. Existing projects require no migration.
+
+Release follow-up: Preserve Find on viewports that do not expose a model, as covered by the existing upstream single-result and navigation tests.

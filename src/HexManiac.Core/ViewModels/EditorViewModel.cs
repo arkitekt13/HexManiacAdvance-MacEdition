@@ -1173,12 +1173,12 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          var searchViewPorts = searchAllFiles ? tabs.Select(GetFindViewPort) : new[] { selectedViewPort };
          var searchedModels = new HashSet<IDataModel>();
          foreach (var viewPort in searchViewPorts) {
-            var model = viewPort?.Model;
-            if (model == null) continue;
+            if (viewPort == null) continue;
+            var model = viewPort.Model;
             // Prefer the selected view of a ROM when several tabs share the same model.
             if (model == selectedViewPort?.Model && viewPort != selectedViewPort) continue;
             if (!searchedModels.Add(model)) continue;
-            model.InitializationWorkload.Wait();
+            model?.InitializationWorkload.Wait();
             results.AddRange(viewPort.Find(search, MatchExactCase).Select(offset => (viewPort, offset.start, offset.end)));
          }
 

@@ -1,3 +1,11 @@
+# Mac Edition 1.0.13
+
+Open recent projects from the welcome screen and use parent folders to distinguish copies with the same filename.
+
+[Download 1.0.13](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.13) · [1.0.13 notes](docs/RELEASE_NOTES_1.0.13.md)
+
+---
+
 # Mac Edition 1.0.12
 
 Successful external ROM reloads start a fresh Undo history and preserve the existing safeguards for unsaved edits.

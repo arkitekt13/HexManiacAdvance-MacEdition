@@ -1,3 +1,11 @@
+# Mac Edition 1.0.12
+
+Successful external ROM reloads start a fresh Undo history and preserve the existing safeguards for unsaved edits.
+
+[Download 1.0.12](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.12) · [1.0.12 notes](docs/RELEASE_NOTES_1.0.12.md)
+
+---
+
 # Mac Edition 1.0.11
 
 Side-by-side Diff can compare an expanded ROM with an older backup and show the extra bytes on the longer ROM's side.

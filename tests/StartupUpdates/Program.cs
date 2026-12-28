@@ -28,7 +28,9 @@ Check(Available(Releases("v1.0.5"),"1.0.4"), "Existing 1.0.4 clients discover th
 Check(Available(Releases("v1.0.6"),"1.0.5"), "Existing 1.0.5 clients discover the 1.0.6 release.");
 Check(Available(Releases("v1.0.8"),"1.0.7"), "Existing 1.0.7 clients discover the 1.0.8 release.");
 Check(!Available(Releases("v1.0.8"),AppIdentity.VersionNumber), "The current release is not offered again.");
-Check(Available(Releases("v1.0.8"),AppIdentity.VersionNumber), "A later Mac patch release is discovered.");
+var currentMacVersion = Version.Parse(AppIdentity.VersionNumber);
+var nextMacPatch = new Version(currentMacVersion.Major, currentMacVersion.Minor, currentMacVersion.Build + 1);
+Check(Available(Releases($"v{nextMacPatch}"),AppIdentity.VersionNumber), "A later Mac patch release is discovered.");
 Check(Available(Releases()), "Newer ARM64 Mac release is available.");
 Check(!Available(Releases("v0.6.1")) && !Available(Releases("v0.5.9")), "Same and older releases are not updates.");
 Check(!Available(Releases("v0.6.1.0")), "Normalize omitted revision to zero.");

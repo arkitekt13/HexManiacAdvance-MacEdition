@@ -12,8 +12,8 @@ working Mac port. Thank you both for making this edition possible.
 
 Mac Edition is maintained by [arkitekt13](https://github.com/arkitekt13).
 
-**Mac Edition 1.0.13 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
-Open Recent Projects from the welcome screen and use parent folders to distinguish copies with the same filename. See the [1.0.13 release notes](docs/RELEASE_NOTES_1.0.13.md).
+**Mac Edition 1.0.14 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
+When a recent project is unavailable, HMA shows the full file path. See the [1.0.14 release notes](docs/RELEASE_NOTES_1.0.14.md).
 
 See the [feature and accomplishment summary](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf).
 Maintainers can follow the [signing and notarization guide](docs/MAC_SIGNING.md) for future releases.
@@ -120,7 +120,7 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 
 See the [accomplishments PDF](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf) for a grouped summary and measured improvements, or the [detailed changelog](CodexChanges.md) for individual fixes and validation.
 
-The 1.0.13 Recent Projects checks passed, and the public ZIP matches the notarized archive. The released 1.0.12 updater detects 1.0.13. See the [release verification record](tests/MacPackaging/notarization-1.0.13-verification.json).
+The 1.0.14 Recent Projects checks passed, and the public ZIP matches the notarized archive. The released 1.0.13 updater detects 1.0.14. See the [release verification record](tests/MacPackaging/notarization-1.0.14-verification.json).
 
 ## Help
 

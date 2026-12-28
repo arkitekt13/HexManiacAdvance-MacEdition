@@ -4190,3 +4190,13 @@ Release verification: PRs 34 and 35 merged. The release reused 38 WelcomeScreen 
 | tests/ProfilePersistence/Program.cs | 93 | Move a recent ROM out of the way, exercise the welcome row and native Open Recent item, then restore the ROM and reopen it. |
 
 Validation: The regression reproduced the file picker fallback on 1.0.13. With the fix, all 45 ProfilePersistence assertions passed, including both entry points and retrying after restoring the same ROM.
+
+## 299 — Publish the unavailable Recent Projects fix in Mac Edition 1.0.14
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the Mac release version to 1.0.14 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.14.md | 1 | Document the full-path error and retry behavior for an unavailable recent project. |
+| tests/MacPackaging/notarization-1.0.14-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
+
+Release verification: PRs 36 and 37 merged. The release reused all 45 ProfilePersistence assertions, including both recent entry points and retry. The signed assemblies passed all 45 profile assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.13 updater detects 1.0.14.

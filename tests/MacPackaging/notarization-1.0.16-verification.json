@@ -1,0 +1,34 @@
+{
+  "app_version": "1.0.16",
+  "core_metadata_version": "0.6.1",
+  "tag_commit": "2d4bb48349feb6ecb413aedb585548fe25c72a79",
+  "build_commit": "8d0edb817bb9e057c49edffff16000ccd81a990f",
+  "open_recent_labels_verification_commit": "4489a564ca17f75d2c7aaabee14d613daacfa3f1",
+  "release_url": "https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.16",
+  "published_at": "2026-12-28T18:11:44Z",
+  "notarization": {
+    "status": "Accepted",
+    "submission": "6a46ebb4-8ebf-4485-a234-281f729ee765",
+    "issues": null
+  },
+  "package": {
+    "file": "HexManiacAdvance-MacEdition-1.0.16-osx-arm64.zip",
+    "bytes": 73129221,
+    "sha256": "199258c190ebb511f04e428ad99dfbd54b7bc4b8523e0b2514d86d3cef356d3c",
+    "public_download_matches": true,
+    "gatekeeper_after_extraction": "accepted; Notarized Developer ID",
+    "roms_or_saves_included": false
+  },
+  "checks": {
+    "reused_profile_persistence_assertions": 48,
+    "crash_reporting_version_assertions": 31,
+    "startup_update_assertions": 60,
+    "signed_assembly_profile_persistence_assertions": 48,
+    "signed_bundle_metadata_assertions": 18
+  },
+  "public_update_probe": {
+    "released_1.0.15_detects_1.0.16": true,
+    "1.0.16_repeats_notice": false
+  },
+  "coverage_limit": "Focused headless verification. The updater probe used the public app assemblies and live GitHub feed with isolated caches."
+}

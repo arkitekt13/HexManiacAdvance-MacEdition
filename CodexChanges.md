@@ -4230,3 +4230,13 @@ Release verification: PRs 38 and 39 merged. The release reused 46 ProfilePersist
 | tests/ProfilePersistence/Program.cs | 98 | Verify duplicate and unique labels, exact command mapping, and menu refresh after reopening a project. |
 
 Validation: The regression reproduced identical native menu labels on 1.0.15. All 48 ProfilePersistence assertions passed with the fix.
+
+## 303 — Publish clearer Open Recent labels in Mac Edition 1.0.16
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the Mac release version to 1.0.16 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.16.md | 1 | Document parent paths for duplicate File → Open Recent labels. |
+| tests/MacPackaging/notarization-1.0.16-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
+
+Release verification: PRs 40 and 41 merged. The release reused all 48 ProfilePersistence assertions, which also passed against the signed assemblies. The signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.15 updater detects 1.0.16.

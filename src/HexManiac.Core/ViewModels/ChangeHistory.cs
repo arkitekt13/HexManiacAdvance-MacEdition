@@ -232,7 +232,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
       public void ClearHistory(bool needsSave) {
          VerifyRevertNotInProgress();
-         if (!IsSaved || needsSave) undoStackSizeAtSaveTag = -1;
+         undoStackSizeAtSaveTag = IsSaved && !needsSave ? 0 : -1;
          undoStack.Clear();
          redoStack.Clear();
          currentChange = null;

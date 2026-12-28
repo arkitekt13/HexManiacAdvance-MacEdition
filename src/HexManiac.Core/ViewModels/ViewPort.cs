@@ -2532,7 +2532,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
                var file = fileSystem.LoadFile(FileName);
                if (file == null) return; // asked to load the file, but the file wasn't found... carry on
                var metadata = fileSystem.MetadataFor(FileName);
-               ReloadMetadata(file.Contents, metadata);
+               ReloadMetadata(file.Contents, metadata, resetUndoBaseline: true);
             } catch (IOException) {
                // something happened when we tried to load the file
                // try again soon.
@@ -2552,10 +2552,14 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          }
       }
 
-      public void ReloadMetadata(byte[] data, string[] metadata) {
+      public void ReloadMetadata(byte[] data, string[] metadata) => ReloadMetadata(data, metadata, resetUndoBaseline: false);
+
+      private void ReloadMetadata(byte[] data, string[] metadata, bool resetUndoBaseline) {
          Model.Load(data, metadata != null ? new StoredMetadata(metadata) : null);
          scroll.DataLength = Model.Count;
-         RefreshBackingData();
+         // External reload replaces the bytes that existing Undo and Redo tokens refer to.
+         if (resetUndoBaseline) history.ClearHistory(needsSave: false);
+         else RefreshBackingData();
          Model.InitializationWorkload.ContinueWith(task => {
             CascadeScripts();
             dispatcher.DispatchWork(() => {

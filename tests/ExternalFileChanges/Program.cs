@@ -139,6 +139,49 @@ try {
    view.Model.WriteValue(view.ChangeHistory.CurrentChange,0,43); view.ChangeHistory.ChangeCompleted();
    deferred.Pending();
    Check(reads == 0 && view.Model[0] == 43, "Edits made while UI reload is queued are preserved.");
+
+   const int changedAddress = 0x120;
+   var reloadedView = new ViewPort("reload-history.gba", new PokemonModel(new byte[512], singletons: singletons), InstantDispatch.Instance, singletons);
+   var history = reloadedView.ChangeHistory;
+   var model = reloadedView.Model;
+   void EditByte(byte value) {
+      history.CurrentChange.ChangeData(model, changedAddress, value);
+      history.ChangeCompleted();
+   }
+   EditByte(0x42);
+   reloadedView.Save.Execute(new StubFileSystem { Save = _ => true, SaveMetadata = (_, _) => true });
+   EditByte(0x43);
+   reloadedView.Undo.Execute(null);
+   Check(history.IsSaved && reloadedView.Undo.CanExecute(null) && reloadedView.Redo.CanExecute(null),
+      "The saved tab has both Undo and Redo from before the reload.");
+
+   var incoming = model.RawData.ToArray();
+   incoming[changedAddress] = 0x99;
+   var incomingFile = new LoadedFile(reloadedView.FileName, incoming);
+   Action retry = null;
+   reloadedView.RequestDelayedWork += (_, action) => retry = action;
+   var canReadMetadata = false;
+   var reload = new StubFileSystem {
+      LoadFile = _ => incomingFile,
+      MetadataFor = _ => canReadMetadata ? null : throw new IOException("Injected sidecar read failure."),
+   };
+   reloadedView.ConsiderReload(reload);
+   Check(retry != null && model[changedAddress] == 0x42 && history.IsSaved &&
+      reloadedView.Undo.CanExecute(null) && reloadedView.Redo.CanExecute(null),
+      "A failed sidecar read preserves the current bytes and both history stacks.");
+   canReadMetadata = true;
+   retry();
+   Check(model[changedAddress] == 0x99 && history.IsSaved && !history.HasDataChange,
+      "The successful retry loads external bytes as a clean baseline.");
+   Check(!reloadedView.Undo.CanExecute(null) && !reloadedView.Redo.CanExecute(null) && !reloadedView.Save.CanExecute(null),
+      "A successful reload expires both old history stacks and leaves Save disabled.");
+   EditByte(0xAB);
+   Check(reloadedView.Save.CanExecute(null) && reloadedView.Undo.CanExecute(null), "The next edit is dirty and undoable.");
+   reloadedView.Undo.Execute(null);
+   Check(model[changedAddress] == 0x99 && history.IsSaved && reloadedView.Redo.CanExecute(null),
+      "Undo after a new edit returns to the externally loaded bytes.");
+   reloadedView.Redo.Execute(null);
+   Check(model[changedAddress] == 0xAB && !history.IsSaved, "Redo reapplies only the new edit.");
 } finally { Directory.Delete(root,true); }
 Console.WriteLine("PASS: native changes/replacements/renames, debounce, locks, snapshots, local saves, disposal and dirty-edit protection.");
 Console.WriteLine($"CHECKS_PASSED:{checks}");

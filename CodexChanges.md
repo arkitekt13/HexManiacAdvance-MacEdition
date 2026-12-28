@@ -4141,3 +4141,13 @@ Validation: The two unequal-length Mac comparisons fail against 1.0.10 and pass 
 | tests/MacPackaging/notarization-1.0.11-verification.json | 1 | Record the signed build, public archive verification, and live updater result. |
 
 Release verification: PRs 30 and 31 merged. The release reused 33 Mac Diff assertions and 33 passing Core Diff tests. The signed assemblies passed the Mac Diff regression, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.10 updater detects 1.0.11.
+
+## 294 — Establish a fresh Undo baseline after external reload
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Core/ViewModels/ViewPort.cs | 2526 | Clear pre-reload Undo and Redo only after the external ROM is loaded, while retaining the existing dirty-document and script-draft guards. |
+| src/HexManiac.Core/ViewModels/ChangeHistory.cs | 233 | Keep an already saved document clean when clearing the history stacks. |
+| tests/ExternalFileChanges/Program.cs | 143 | Verify that failed reads preserve history, a successful retry clears stale entries, and new edits undo to the reloaded bytes. |
+
+Validation: The released 1.0.11 Core reproduced stale Undo after an external reload. ExternalFileChanges passed 45 assertions, ScriptWorkflowSafety passed 610, and all 39 focused Core ChangeHistory tests passed.

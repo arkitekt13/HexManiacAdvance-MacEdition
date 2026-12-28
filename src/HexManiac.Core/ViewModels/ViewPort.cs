@@ -82,9 +82,12 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public string FileName {
          get => fileName;
          private set {
-            if (TryUpdate(ref fileName, value) && !string.IsNullOrEmpty(fileName)) {
-               FullFileName = Path.GetFullPath(fileName);
-               NotifyPropertyChanged(nameof(Name));
+            if (TryUpdate(ref fileName, value)) {
+               if (!string.IsNullOrEmpty(fileName)) {
+                  FullFileName = Path.GetFullPath(fileName);
+                  NotifyPropertyChanged(nameof(Name));
+               }
+               exportBackup.RaiseCanExecuteChanged();
             }
          }
       }
@@ -617,7 +620,6 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       private void HistoryPropertyChanged(object sender, PropertyChangedEventArgs e) {
          if (e.PropertyName == nameof(history.IsSaved)) {
             save.RaiseCanExecuteChanged();
-            exportBackup.RaiseCanExecuteChanged();
             if (history.IsSaved) { Model.ResetChanges(); RefreshBackingData(); }
             NotifyPropertyChanged(nameof(IsMetadataOnlyChange));
          }
@@ -655,10 +657,11 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       private string scriptPersistenceError;
       public event EventHandler<string> ScriptPersistenceErrorResolved;
 
-      private bool TryFlushScriptChanges() {
+      private bool TryFlushScriptChanges(string operation = "saving or closing", Action<ViewPort, string> reportError = null) {
          if (tools == null || tools.CodeTool.FlushPendingScriptChanges()) return true;
-         scriptPersistenceError = $"Script edits at {tools.CodeTool.UncompiledScriptAddresses} could not compile. Correct the source, or use Undo in that script to discard the rejected draft, before saving or closing.";
-         RaiseError(scriptPersistenceError);
+         scriptPersistenceError = $"Script edits at {tools.CodeTool.UncompiledScriptAddresses} could not compile. Correct the source, or use Undo in that script to discard the rejected draft, before {operation}.";
+         if (reportError == null) RaiseError(scriptPersistenceError);
+         else reportError(this, scriptPersistenceError);
          return false;
       }
 
@@ -696,24 +699,48 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          }
       }
 
-      private void ExportBackupExecuted(IFileSystem fileSystem) {
+      internal string ExportBackupExecuted(IFileSystem fileSystem, IEnumerable<ViewPort> relatedViews = null, Action<ViewPort, string> reportError = null) {
+         if (string.IsNullOrEmpty(FileName)) return null;
+         void ReportError(string message) {
+            if (reportError == null) RaiseError(message);
+            else reportError(this, message);
+         }
          var changeDescription = fileSystem.RequestText("Export Summary", "What was your most recent change?");
-         if (changeDescription == null) return;
+         if (changeDescription == null) return null;
+         foreach (var view in (relatedViews ?? Enumerable.Empty<ViewPort>()).Prepend(this).Distinct()) {
+            if (!view.TryFlushScriptChanges("backing up", reportError)) return null;
+         }
          changeDescription = new string(changeDescription.Select(letter => char.IsLetterOrDigit(letter) ? letter : '_').ToArray());
 
-         var exportID = Model.NextExportID;
-         Model.NextExportID += 1;
-         var metadata = Model.ExportMetadata(RefTable, Singletons.MetadataInfo);
-         var fileName = Path.GetFileNameWithoutExtension(FullFileName);
-         fileName = fileName.Split("_backup")[0];
+         var originalExportID = Model.NextExportID;
+         var exportID = originalExportID;
+         var fileName = Path.GetFileNameWithoutExtension(FullFileName).Split("_backup")[0];
          var extension = Path.GetExtension(FullFileName);
-         var directory = Path.GetDirectoryName(FullFileName);
-         if (!string.IsNullOrEmpty(directory)) directory = directory + Path.DirectorySeparatorChar;
+         var directory = Path.Combine(Path.GetDirectoryName(FullFileName), "backups");
+         string exportName, metadataPath;
+         do {
+            if (exportID == int.MaxValue) {
+               ReportError("Could not allocate a backup number.");
+               return null;
+            }
+            exportName = Path.Combine(directory, $"{fileName}_backup{exportID++}__{changeDescription}{extension}");
+            metadataPath = extension.Equals(".gba", StringComparison.OrdinalIgnoreCase) ? Path.ChangeExtension(exportName, ".toml") : exportName + ".toml";
+         } while (fileSystem.Exists(exportName) || fileSystem.Exists(metadataPath));
 
-         var exportName = $"{directory}backups{Path.DirectorySeparatorChar}{fileName}_backup{exportID}__{changeDescription}{extension}";
-         if (fileSystem.Save(new LoadedFile(exportName, Model.RawData))) {
-            fileSystem.SaveMetadata(exportName, metadata?.Serialize());
-            fileSystem.SaveMetadata(FileName, metadata?.Serialize());
+         bool completed = false;
+         Model.NextExportID = exportID;
+         try {
+            var metadata = Model.ExportMetadata(RefTable, Singletons.MetadataInfo) ??
+               new StoredMetadata(generalInfo: Singletons.MetadataInfo, fields: new StoredMetadataFields { NextExportID = exportID });
+            if (!fileSystem.Save(new LoadedFile(exportName, Model.RawData))) return null;
+            if (!fileSystem.SaveMetadata(exportName, metadata.Serialize())) {
+               ReportError($"Backup incomplete. The ROM was written to {exportName}, but its TOML could not be saved.");
+               return null;
+            }
+            completed = true;
+            return exportName;
+         } finally {
+            if (!completed) Model.NextExportID = originalExportID;
          }
       }
 
@@ -1287,8 +1314,11 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          saveAs.CanExecute = CanAlwaysExecute;
          saveAs.Execute = arg => SaveAsExecuted((IFileSystem)arg);
 
-         exportBackup.CanExecute = arg => !history.HasDataChange;
-         exportBackup.Execute = arg => ExportBackupExecuted((IFileSystem)arg);
+         exportBackup.CanExecute = arg => !string.IsNullOrEmpty(FileName);
+         exportBackup.Execute = arg => {
+            var path = ExportBackupExecuted((IFileSystem)arg);
+            if (path != null) RaiseMessage($"Backup saved: {path}");
+         };
 
          close.CanExecute = CanAlwaysExecute;
          close.Execute = arg => CloseExecuted((IFileSystem)arg);

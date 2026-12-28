@@ -1,3 +1,11 @@
+# Mac Edition 1.0.15
+
+The welcome screen shows four recent projects, and File → Open Recent still lists all five.
+
+[Download 1.0.15](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.15) · [1.0.15 notes](docs/RELEASE_NOTES_1.0.15.md)
+
+---
+
 # Mac Edition 1.0.14
 
 When a recent project is unavailable, HMA shows the file path so you can locate or restore it and retry.

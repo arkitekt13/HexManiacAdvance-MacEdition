@@ -4088,3 +4088,13 @@ Release verification: PRs 24 and 25 merged. The corrected Find source passed all
 | tests/ScriptWorkflowSafety/Program.cs | 264 | Cover pending and rejected drafts, ROM and TOML write failures, collision-safe retry, and source preservation. |
 
 Validation: The new regression reproduced stale backup bytes before the fix. ScriptWorkflowSafety and SaveSafety passed 629 focused assertions. An incomplete ROM stays at its reported backup path, and another export skips the occupied name. Existing projects require no migration.
+
+## 289 — Publish Export Backup safety in Mac Edition 1.0.9
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the independent Mac release version to 1.0.9 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.9.md | 1 | Document draft handling, complete backup pairs, and existing-project compatibility. |
+| tests/MacPackaging/notarization-1.0.9-verification.json | 1 | Record the signed source, public archive verification, and live update result. |
+
+Release verification: PRs 26 and 27 merged. The release reused the 629 focused assertions on the exact backup fix. Version and updater checks passed, and the signed assemblies passed the 610 script-workflow assertions and 18 bundle metadata assertions. The public download matched the notarized ZIP and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.8 updater detects 1.0.9.

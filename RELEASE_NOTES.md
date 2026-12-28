@@ -1,3 +1,11 @@
+# Mac Edition 1.0.8
+
+Find navigation now resets with each search, and Find from Map View can search its owning ROM.
+
+[Download 1.0.8](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.8) · [1.0.8 notes](docs/RELEASE_NOTES_1.0.8.md)
+
+---
+
 # Mac Edition 1.0.7
 
 HMA offers to add the Regional Pokédex table when it opens an older supported SCADE or SCADE + Ikarus project that is missing it.

@@ -4181,3 +4181,12 @@ Validation: WelcomeScreen passed 38 assertions and ProfilePersistence passed 41,
 | tests/MacPackaging/notarization-1.0.13-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
 
 Release verification: PRs 34 and 35 merged. The release reused 38 WelcomeScreen and 41 ProfilePersistence assertions. The signed assemblies passed all 41 profile assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.12 updater detects 1.0.13.
+
+## 298 — Report unavailable recent projects by path
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 1532 | Show the unavailable recent path when loading fails and keep the entry available for retry. |
+| tests/ProfilePersistence/Program.cs | 93 | Move a recent ROM out of the way, exercise the welcome row and native Open Recent item, then restore the ROM and reopen it. |
+
+Validation: The regression reproduced the file picker fallback on 1.0.13. With the fix, all 45 ProfilePersistence assertions passed, including both entry points and retrying after restoring the same ROM.

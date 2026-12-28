@@ -1,4 +1,8 @@
 using System.Diagnostics;
+using System.Text.Json;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia;using Avalonia.Headless;using Avalonia.Threading;
 using HavenSoft.HexManiac.AvaloniaUI;using HavenSoft.HexManiac.AvaloniaUI.MacPlatform;using HavenSoft.HexManiac.AvaloniaUI.Windows;
 using HavenSoft.HexManiac.Core;using HavenSoft.HexManiac.Core.Models;using HavenSoft.HexManiac.Core.ViewModels;using HavenSoft.HexManiac.Review;
@@ -31,6 +35,78 @@ try{
   Check(vm.SelectedTab is ViewPort opened&&opened.FullFileName==path&&requested.SequenceEqual(new[]{path}),"Recent menu reopens the exact selected disposable file.");
   Check(File.ReadAllBytes(path).SequenceEqual(data),"Reopening cannot edit file bytes.");vm.SelectedTab.Close.Execute(fs);
  }
+ // Exercise the actual welcome-screen rows with two same-named projects.
+ var copies = new[] { "First backup", "Second backup 日本語" }.Select(folder => Path.Combine(root, folder, "Village.bin")).ToArray();
+ foreach (var path in copies) {
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    File.WriteAllBytes(path, data);
+ }
+ var recentPaths = copies.Concat(paths.Take(3)).ToArray();
+ var openedPaths = new List<string>();
+ var recentFs = new StubFileSystem {
+    MetadataFor = name => name == EditorViewModel.ApplicationName
+       ? new[] { "RecentFilesFormat = Json", $"RecentFiles = {JsonSerializer.Serialize(recentPaths)}" }
+       : Array.Empty<string>(),
+    Exists = File.Exists,
+    LoadFile = path => {
+       openedPaths.Add(path);
+       return new LoadedFile(path, File.ReadAllBytes(path));
+    },
+    SaveMetadata = (_, _) => true,
+ };
+ var recentEditor = new EditorViewModel(recentFs, InstantDispatch.Instance);
+ Application.Current.Resources["FileSystem"] = recentFs;
+ App.UpdateThemeDictionary(Application.Current.Resources, recentEditor.Theme);
+ var recentWindow = new MainWindow { Editor = recentEditor, FileSystem = recentFs, Width = 1200, Height = 800 };
+ recentWindow.Resources["FileSystem"] = recentFs;
+ recentWindow.Show();
+ void LayoutWelcome() {
+    Dispatcher.UIThread.RunJobs();
+    recentWindow.UpdateLayout();
+    AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+    Dispatcher.UIThread.RunJobs();
+ }
+ LayoutWelcome();
+ var welcome = recentWindow.FindControl<HavenSoft.HexManiac.AvaloniaUI.Controls.StartScreen>("WelcomeScreen")!;
+ var recentPanel = welcome.FindControl<StackPanel>("WelcomeRecentProjects")!;
+ Button[] Rows() => recentPanel.GetVisualDescendants().OfType<Button>()
+    .Where(button => button.DataContext is RecentFileViewModel).ToArray();
+ var rows = Rows();
+ Check(recentPanel.IsEffectivelyVisible && rows.Length == recentPaths.Length, "Welcome displays the populated Open Recent list.");
+ Check(rows.Select(row => row.Command).SequenceEqual(recentEditor.RecentFileViewModels.Select(entry => entry.Open)),
+    "The welcome rows use the exact Open Recent commands in the same order.");
+ for (int i = 0; i < copies.Length; i++) {
+    var row = rows[i];
+    var folder = row.GetVisualDescendants().OfType<TextBlock>().Single(label => label.Name == "RecentProjectFolder");
+    Check(folder.Text == Path.GetDirectoryName(copies[i]) && (string)ToolTip.GetTip(row) == copies[i],
+       "Identically named projects show distinct parent folders and their full paths on hover.");
+ }
+ var point = rows[1].TranslatePoint(new Avalonia.Point(rows[1].Bounds.Width / 2, rows[1].Bounds.Height / 2), recentWindow)!.Value;
+ recentWindow.MouseMove(point);
+ recentWindow.MouseDown(point, MouseButton.Left);
+ recentWindow.MouseUp(point, MouseButton.Left);
+ var openTimer = Stopwatch.StartNew();
+ while (recentEditor.Count == 0 && openTimer.Elapsed.TotalSeconds < 10) {
+    LayoutWelcome();
+    Thread.Sleep(1);
+ }
+ Check(openedPaths.SequenceEqual(new[] { copies[1] }) && recentEditor.SelectedTab is ViewPort copy && copy.FullFileName == copies[1],
+    "Clicking the second same-named row opens the exact project in its row.");
+ LayoutWelcome();
+ Check(!welcome.IsEffectivelyVisible, "Opening a recent project hides the welcome screen.");
+ recentEditor.SelectedTab.Close.Execute(recentFs);
+ LayoutWelcome();
+ Check(welcome.IsEffectivelyVisible && Rows()[0].DataContext is RecentFileViewModel mostRecent && mostRecent.LongName == copies[1],
+    "Closing the project brings welcome back with the opened copy first.");
+ recentWindow.Width = 500;
+ recentWindow.Height = 400;
+ LayoutWelcome();
+ var scroll = welcome.FindControl<ScrollViewer>("WelcomeScroll")!;
+ Check(scroll.Extent.Height > scroll.Viewport.Height && scroll.Viewport.Width > 0,
+    "The populated welcome content can scroll at a small window size.");
+ Check(copies.All(path => File.ReadAllBytes(path).SequenceEqual(data)), "Opening from welcome leaves both ROM copies unchanged.");
+ recentWindow.Editor = null;
+ recentWindow.Close();
  // Existing literal/single-quoted and Windows-path profile entries retain their exact meaning.
  foreach(var legacy in new[]{"RecentFiles = [\"/roms/Village [demo], v1.bin\"]","RecentFiles = ['C:\\roms\\test.bin']","RecentFiles = [\"C:\\roms\\test.bin\"]"}){
   var expected=legacy.Contains("/roms/")?"/roms/Village [demo], v1.bin":"C:\\roms\\test.bin";

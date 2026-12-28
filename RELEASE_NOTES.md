@@ -1,3 +1,11 @@
+# Mac Edition 1.0.16
+
+File → Open Recent shows parent paths for same-named projects so you can tell copies apart.
+
+[Download 1.0.16](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.16) · [1.0.16 notes](docs/RELEASE_NOTES_1.0.16.md)
+
+---
+
 # Mac Edition 1.0.15
 
 The welcome screen shows four recent projects, and File → Open Recent still lists all five.

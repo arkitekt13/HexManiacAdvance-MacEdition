@@ -140,7 +140,7 @@
          <StackPanel Name="WelcomeRecentProjects" IsVisible="{Binding RecentFileMenuEnabled, FallbackValue=False}"
                      MaxWidth="460" Margin="0,18,0,4" Spacing="6">
             <TextBlock Text="Recent Projects" Foreground="#F5F2F9" FontSize="13" FontWeight="SemiBold"/>
-            <ItemsControl ItemsSource="{Binding RecentFileViewModels}">
+            <ItemsControl ItemsSource="{Binding WelcomeRecentFileViewModels}">
                <ItemsControl.ItemTemplate>
                   <DataTemplate>
                      <Button Classes="welcomeRecent" Margin="0,0,0,4" Command="{Binding Open}"

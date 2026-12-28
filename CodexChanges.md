@@ -4200,3 +4200,13 @@ Validation: The regression reproduced the file picker fallback on 1.0.13. With t
 | tests/MacPackaging/notarization-1.0.14-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
 
 Release verification: PRs 36 and 37 merged. The release reused all 45 ProfilePersistence assertions, including both recent entry points and retry. The signed assemblies passed all 45 profile assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.13 updater detects 1.0.14.
+
+## 300 — Limit welcome-screen Recent Projects to four
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 504 | Expose the four most recent projects for the welcome screen while retaining the full Open Recent list. |
+| src/HexManiac.Avalonia/Controls/StartScreen.axaml | 143 | Bind the welcome rows to the capped list with the existing purple styling. |
+| tests/ProfilePersistence/Program.cs | 77 | Verify four welcome rows, five native menu entries, and updated welcome ordering after reopening a project. |
+
+Validation: The regression reproduced five welcome rows on 1.0.14. With the cap, ProfilePersistence passed 46 assertions and WelcomeScreen passed 38.

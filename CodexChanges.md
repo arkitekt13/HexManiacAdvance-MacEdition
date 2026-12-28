@@ -4171,3 +4171,13 @@ Release verification: PRs 32 and 33 merged. The release reused the passing reloa
 | tests/ProfilePersistence/Program.cs | 39 | Open the intended same-named copy from welcome, then check list order, compact scrolling, and unchanged ROM bytes. |
 
 Validation: WelcomeScreen passed 38 assertions and ProfilePersistence passed 41, including legacy recent-file profile coverage.
+
+## 297 — Publish Recent Projects in Mac Edition 1.0.13
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the Mac release version to 1.0.13 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.13.md | 1 | Document welcome-screen Recent Projects and parent folder labels. |
+| tests/MacPackaging/notarization-1.0.13-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
+
+Release verification: PRs 34 and 35 merged. The release reused 38 WelcomeScreen and 41 ProfilePersistence assertions. The signed assemblies passed all 41 profile assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.12 updater detects 1.0.13.

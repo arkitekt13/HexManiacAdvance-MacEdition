@@ -128,6 +128,76 @@ Check(ReferenceEquals(editor.SelectedTab, left.View) && Address(left.View, left.
 Check(edited.EqualsModel(left) && left.View.Undo.CanExecute(null) && left.Saves == 0 && right.Saves == 0 &&
    File.ReadAllBytes(left.MetadataFile).SequenceEqual(leftToml) && File.ReadAllBytes(right.MetadataFile).SequenceEqual(rightToml),
    "Diff Since Last Save leaves the unsaved edit and on-disk sidecars alone.");
+
+var longEdit = right.View.ChangeHistory.CurrentChange;
+var sharedLength = left.Model.Count;
+// Include several megabytes and a partial final row without materializing a preview for the entire tail.
+const int extraBytes = 0x200003;
+var lastAddress = sharedLength + extraBytes - 1;
+right.Model.ExpandData(longEdit, lastAddress);
+longEdit.ChangeData(right.Model, sharedLength, (byte)0xA1);
+longEdit.ChangeData(right.Model, lastAddress, (byte)0xB2);
+right.View.ChangeHistory.ChangeCompleted();
+var expanded = right.State();
+var changeCounts = (left.Model.ChangeCount, right.Model.ChangeCount);
+diff.Close.Execute(null);
+void CompareExpanded(bool longerOnRight) {
+   var shortView = left.View;
+   var longView = right.View;
+   var firstView = longerOnRight ? shortView : longView;
+   editor.SelectedIndex = editor.ToList().IndexOf(firstView);
+   Pump();
+   editor.DiffRight.Execute(null);
+   Pump();
+   var comparison = editor.SelectedTab as DiffViewPort;
+   Check(comparison != null && !editor.ShowError, "ROMs with different sizes open a side-by-side comparison.");
+   if (comparison == null) {
+      editor.ClearError.Execute(null);
+      return;
+   }
+   var divider = comparison.Width / 2;
+   var longColumn = longerOnRight ? divider + 1 : 0;
+   var shortColumn = longerOnRight ? 0 : divider + 1;
+   var tailWidth = longerOnRight ? comparison.Width - longColumn : divider;
+   Check(comparison.ChildCount == 2 && editor.InformationMessage.Contains("additional bytes"),
+      "The shared change limit still leaves room for one additional-byte range.");
+   Check(Enumerable.Range(0, comparison.Height).Any(y => Enumerable.Range(0, divider).Any(x =>
+      comparison[x, y].Value == (longerOnRight ? 0x10 : 0x42) &&
+      comparison[divider + 1 + x, y].Value == (longerOnRight ? 0x42 : 0x10))),
+      "Shared differences remain visible before the additional-byte range.");
+   var tailRows = (extraBytes + tailWidth - 1) / tailWidth;
+   comparison.ScrollValue = comparison.MaximumScroll - tailRows + 1;
+   Pump();
+   var firstExtra = new Cell(longColumn, 0);
+   Check(comparison.Headers[0].Content == sharedLength.ToString("X6") &&
+      comparison[longColumn, 0].Value == 0xA1 && comparison.IsSelected(firstExtra) &&
+      ReferenceEquals(comparison.ModelFor(firstExtra), longView.Model), "The tail starts at the first extra byte on the correct side.");
+   var blank = new Cell(shortColumn, 0);
+   Check(comparison[shortColumn, 0].Format is HavenSoft.HexManiac.Core.ViewModels.DataFormats.Undefined &&
+      !comparison.IsSelected(blank) && comparison.GetContextMenuItems(blank, left.FileSystem).Count == 0,
+      "The shorter side stays blank without a model or address action.");
+   comparison.ExpandSelection(shortColumn, 0);
+   Check(ReferenceEquals(editor.SelectedTab, comparison), "A missing byte cannot navigate to the shorter ROM.");
+   comparison.ScrollValue = comparison.MaximumScroll;
+   Pump();
+   var lastColumn = longColumn + (extraBytes - 1) % tailWidth;
+   Check(comparison[lastColumn, 0].Value == 0xB2 && comparison.IsSelected(new Cell(lastColumn, 0)),
+      "Scrolling to the end shows the final extra byte.");
+   Check(!comparison.IsSelected(new Cell(lastColumn + 1, 0)) &&
+      comparison.GetContextMenuItems(new Cell(lastColumn + 1, 0), left.FileSystem).Count == 0,
+      "The partial final row has no actions past the actual end of the ROM.");
+   comparison.ExpandSelection(lastColumn, 0);
+   Check(ReferenceEquals(editor.SelectedTab, longView) && Address(longView, longView.SelectionStart) == lastAddress,
+      "The last extra byte opens the exact address in the longer ROM.");
+   comparison.Close.Execute(null);
+}
+CompareExpanded(longerOnRight: true);
+editor.SwapTabs(0, 1);
+CompareExpanded(longerOnRight: false);
+Check(edited.EqualsModel(left) && expanded.EqualsModel(right) &&
+   changeCounts == (left.Model.ChangeCount, right.Model.ChangeCount) &&
+   left.View.Undo.CanExecute(null) && right.View.Undo.CanExecute(null) && left.Saves == 0 && right.Saves == 0,
+   "Unequal-length comparisons preserve the ROMs, metadata, and existing edit history.");
 window.Editor = null;
 window.Close();
 if (failures.Count > 0) throw new InvalidOperationException(string.Join(Environment.NewLine, failures));

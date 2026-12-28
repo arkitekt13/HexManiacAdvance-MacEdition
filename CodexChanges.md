@@ -4120,3 +4120,14 @@ Validation: The new regression reproduced the missing view and incorrect single-
 | tests/MacPackaging/notarization-1.0.10-verification.json | 1 | Record the signed build, public archive verification, and live updater result. |
 
 Release verification: PRs 28 and 29 merged. The release reused the 14 Diff and 64 shared-view assertions plus all 33 passing Core Diff tests. The signed assemblies passed the Mac Diff regression, and the signed bundle passed 18 version and project metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper verification after extraction. The released 1.0.9 updater detects 1.0.10.
+
+## 292 — Compare ROMs of different lengths
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Core/ViewModels/ViewPort.cs | 834 | Compare the shared byte range with the existing settings and report the longer ROM's additional bytes separately. |
+| src/HexManiac.Core/ViewModels/DiffViewPort.cs | 298 | Render only the visible rows of the extra range and resolve navigation and address copying to the longer ROM. |
+| tests/DiffView/Program.cs | 132 | Compare a multi-megabyte expansion on either side and check the first and last extra bytes, blank cells, navigation, and project preservation. |
+| src/HexManiac.Tests/DiffTests.cs | 199 | Cover the tail-only comparison when the shorter ROM ends at an unaligned address. |
+
+Validation: The two unequal-length Mac comparisons fail against 1.0.10 and pass with the fix. The focused headless group passed 33 assertions and all 33 Core Diff tests passed. No full-suite repeat was needed for this change.

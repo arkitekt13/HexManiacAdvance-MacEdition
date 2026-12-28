@@ -196,12 +196,21 @@ namespace HavenSoft.HexManiac.Tests {
       }
 
       [Fact]
-      public void DifferentLengthFiles_Diff_Error() {
+      public void DifferentLengthFiles_Diff_ShowsAdditionalBytes() {
+         Model0.ContractData(new ModelDelta(), 0x1FE);
          Model1.ExpandData(new ModelDelta(), 0x300);
 
          ViewModel0.DiffRight.Execute();
 
-         Assert.True(editor.ShowError);
+         Assert.False(editor.ShowError);
+         var diff = ViewModel2;
+         Assert.Equal(1, diff.ChildCount);
+         var right = diff.Width / 2 + 1;
+         Assert.Equal("0001FF", diff.Headers[0].Content);
+         Assert.IsType<Undefined>(diff[0, 0].Format);
+         Assert.Equal(0, diff[right, 0].Value);
+         Assert.Equal(0xFF, diff[right + 1, 0].Value);
+         Assert.True(diff.IsSelected(new Point(right, 0)));
       }
 
       [Fact]

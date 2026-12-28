@@ -831,16 +831,14 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
             }
          } else if (otherTab is IEditableViewPort otherViewPort) {
             IDataModel modelA = Model, modelB = otherViewPort.Model;
-            if (modelA.Count != modelB.Count) {
-               RaiseError("Cannot diff files of different length.");
-               return;
-            }
+            var sharedLength = Math.Min(modelA.Count, modelB.Count);
+            var extraBytes = Math.Max(modelA.Count, modelB.Count) - sharedLength;
             var resultsTabA = new List<IChildViewPort>();
             var resultsTabB = new List<IChildViewPort>();
-            for (int i = 0; i < modelA.Count && i < modelB.Count; i++) {
+            for (int i = 0; i < sharedLength; i++) {
                if (modelA[i] == modelB[i]) continue;
                var lastDiff = i;
-               for (int j = i + 1; j < Model.Count && j < otherViewPort.Model.Count; j++) {
+               for (int j = i + 1; j < sharedLength; j++) {
                   if (modelA[j] != modelB[j]) lastDiff = j;
                   if (lastDiff == j - 4) break;
                }
@@ -850,12 +848,17 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
                i = lastDiff + 1;
                if (resultsTabA.Count >= maxSegments) break;
             }
-            var diffTab = new DiffViewPort(resultsTabA, resultsTabB) { Height = Height };
             var changeCount = resultsTabA.Count;
             var changeCountText = changeCount.ToString();
             if (changeCount >= maxSegments) changeCountText += "+";
-            RaiseMessage($"{changeCountText} changes found.");
-            if (changeCount > 0) {
+            if (extraBytes == 0) {
+               RaiseMessage($"{changeCountText} changes found.");
+            } else {
+               var longerSide = modelA.Count > modelB.Count ? "Left" : "Right";
+               RaiseMessage($"{changeCountText} changes in shared data. {longerSide} ROM has {extraBytes:N0} additional bytes.");
+            }
+            if (changeCount > 0 || extraBytes > 0) {
+               var diffTab = new DiffViewPort(this, otherViewPort, resultsTabA, resultsTabB) { Height = Height };
                var args = new TabChangeRequestedEventArgs(diffTab);
                RequestTabChange?.Invoke(this, args);
                if (!args.RequestAccepted && otherTab != null) otherTab.RaiseRequestTabChange(args);

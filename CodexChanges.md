@@ -4161,3 +4161,13 @@ Validation: The released 1.0.11 Core reproduced stale Undo after an external rel
 | tests/MacPackaging/notarization-1.0.12-verification.json | 1 | Record the signed build, public archive verification, and live updater result. |
 
 Release verification: PRs 32 and 33 merged. The release reused the passing reload, script-workflow, and Core history checks. The signed assemblies passed all 45 watcher assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.11 updater detects 1.0.12.
+
+## 296 — Show Recent Projects on the welcome screen
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/Controls/StartScreen.axaml | 140 | Show the existing Open Recent list with filenames, parent folders, full-path tooltips, and scrolling in compact windows. |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 1640 | Derive the parent folder from the existing recent file path. |
+| tests/ProfilePersistence/Program.cs | 39 | Open the intended same-named copy from welcome, then check list order, compact scrolling, and unchanged ROM bytes. |
+
+Validation: WelcomeScreen passed 38 assertions and ProfilePersistence passed 41, including legacy recent-file profile coverage.

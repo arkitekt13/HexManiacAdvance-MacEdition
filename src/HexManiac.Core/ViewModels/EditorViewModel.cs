@@ -1637,6 +1637,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
    public class RecentFileViewModel : ViewModelCore {
       public string ShortName { get; }
       public string LongName { get; }
+      public string ParentFolder => Path.GetDirectoryName(LongName);
       public ICommand Open { get; }
 
       public RecentFileViewModel(string filename, ICommand open) {

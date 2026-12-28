@@ -56,6 +56,15 @@
       <Style Selector="Button.welcomeLink:focus-visible /template/ Border#WelcomeLinkSurface">
          <Setter Property="BorderBrush" Value="#E2CAFF"/>
       </Style>
+      <Style Selector="Button.welcomeRecent">
+         <Setter Property="Background" Value="#28212F"/>
+         <Setter Property="BorderBrush" Value="#493854"/>
+         <Setter Property="BorderThickness" Value="1"/>
+         <Setter Property="CornerRadius" Value="6"/>
+         <Setter Property="Padding" Value="12,5"/>
+         <Setter Property="HorizontalAlignment" Value="Stretch"/>
+         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      </Style>
    </Grid.Styles>
 
    <Grid Grid.RowSpan="3" IsHitTestVisible="False" ClipToBounds="True">
@@ -80,6 +89,8 @@
             </RadialGradientBrush>
          </Ellipse.Fill>
       </Ellipse>
+      <ScrollViewer Name="WelcomeScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center">
       <StackPanel MaxWidth="760" HorizontalAlignment="Stretch" VerticalAlignment="Center">
          <Viewbox MaxWidth="720" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center">
             <StackPanel Width="720" Margin="12,8">
@@ -126,7 +137,27 @@
          </Button>
          <TextBlock Text="⌘O  ·  or drop a ROM here" Foreground="#85808F" FontSize="12"
                     HorizontalAlignment="Center" Margin="0,12,0,0"/>
+         <StackPanel Name="WelcomeRecentProjects" IsVisible="{Binding RecentFileMenuEnabled, FallbackValue=False}"
+                     MaxWidth="460" Margin="0,18,0,4" Spacing="6">
+            <TextBlock Text="Recent Projects" Foreground="#F5F2F9" FontSize="13" FontWeight="SemiBold"/>
+            <ItemsControl ItemsSource="{Binding RecentFileViewModels}">
+               <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                     <Button Classes="welcomeRecent" Margin="0,0,0,4" Command="{Binding Open}"
+                             ToolTip.Tip="{Binding LongName}" AutomationProperties.Name="{Binding LongName}">
+                        <StackPanel>
+                           <TextBlock Text="{Binding ShortName}" Foreground="#F5F2F9" FontSize="13"
+                                      TextTrimming="CharacterEllipsis"/>
+                           <TextBlock Name="RecentProjectFolder" Text="{Binding ParentFolder}" Foreground="#B2A7BF" FontSize="12"
+                                      TextTrimming="LeadingCharacterEllipsis"/>
+                        </StackPanel>
+                     </Button>
+                  </DataTemplate>
+               </ItemsControl.ItemTemplate>
+            </ItemsControl>
+         </StackPanel>
       </StackPanel>
+      </ScrollViewer>
    </Grid>
    <Border Name="WelcomeError" Grid.Row="1" IsVisible="{Binding ShowError, FallbackValue=False}"
            Background="#28212F" BorderBrush="#674D77" BorderThickness="1" CornerRadius="8"

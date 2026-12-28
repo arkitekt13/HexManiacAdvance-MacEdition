@@ -1,3 +1,11 @@
+# Mac Edition 1.0.9
+
+Export Backup includes pending script edits and confirms success after the ROM and TOML are written.
+
+[Download 1.0.9](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.9) · [1.0.9 notes](docs/RELEASE_NOTES_1.0.9.md)
+
+---
+
 # Mac Edition 1.0.8
 
 Find navigation now resets with each search, and Find from Map View can search its owning ROM.

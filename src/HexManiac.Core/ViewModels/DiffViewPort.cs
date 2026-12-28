@@ -16,14 +16,21 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
    public class DiffViewPort : ViewModelCore, IViewPort {
       public const int MaxInnerTabWidth = 32;
       private readonly IList<IChildViewPort> left, right;
+      private readonly IViewPort leftSource, rightSource, tailSource;
       private readonly int leftWidth, rightWidth;
+      private readonly int sharedLength, tailLength;
       private readonly List<int> startOfNextSegment;
 
       private HexElement[,] cell;
 
-      public int ChildCount => left.Count;
+      public int ChildCount => left.Count + (tailLength > 0 ? 1 : 0);
 
-      public DiffViewPort(IEnumerable<IChildViewPort> leftChildren, IEnumerable<IChildViewPort> rightChildren) {
+      public DiffViewPort(IViewPort leftSource, IViewPort rightSource, IEnumerable<IChildViewPort> leftChildren, IEnumerable<IChildViewPort> rightChildren) {
+         this.leftSource = leftSource;
+         this.rightSource = rightSource;
+         sharedLength = Math.Min(leftSource.Model.Count, rightSource.Model.Count);
+         tailSource = leftSource.Model.Count > rightSource.Model.Count ? leftSource : rightSource;
+         tailLength = tailSource.Model.Count - sharedLength;
          left = leftChildren.ToList();
          right = rightChildren.ToList();
          EqualizeScroll(left, right);
@@ -52,8 +59,13 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          foreach (var child in right) child.RefreshHeaders();
       }
 
-      public int LeftHeight(int index) => left[index].Height;
-      public int RightHeight(int index) => right[index].Height;
+      public int LeftHeight(int index) => tailLength > 0 && index == left.Count ? (TailOnLeft ? TailRows : 0) : left[index].Height;
+      public int RightHeight(int index) => tailLength > 0 && index == right.Count ? (TailOnLeft ? 0 : TailRows) : right[index].Height;
+
+      private bool TailOnLeft => tailSource == leftSource;
+      private int TailWidth => TailOnLeft ? leftWidth : rightWidth;
+      private int TailRows => tailLength == 0 ? 0 : 1 + (tailLength - 1) / TailWidth;
+      private int SharedRows => startOfNextSegment[startOfNextSegment.Count - 1];
 
       #region IViewPort
 
@@ -87,7 +99,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       private int scrollValue;
       public int ScrollValue { get => scrollValue; set => Set(ref scrollValue, value.LimitToRange(MinimumScroll, MaximumScroll), Refresh); }
 
-      public int MaximumScroll => startOfNextSegment[startOfNextSegment.Count - 1] - 1;
+      public int MaximumScroll => SharedRows + TailRows - 1;
 
       public ObservableCollection<RowHeader> Headers { get; } = new ObservableCollection<RowHeader>();
 
@@ -119,8 +131,8 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public IDataModel Model => null;
 
       public IDataModel ModelFor(Point p) {
-         var (child, point) = GetChildAt(p.X, p.Y);
-         return child?.ModelFor(point);
+         var (source, _) = GetSourceAt(p);
+         return source?.Model;
       }
 
       public bool HasTools => false;
@@ -132,7 +144,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public IToolTrayViewModel Tools { get; } = new EmptyToolTray();
 
       public byte[] FindBytes {
-         get { return left[0].FindBytes; }
+         get { return left.FirstOrDefault()?.FindBytes; }
          set {
             foreach (var child in left.Concat(right)) child.FindBytes = value;
             NotifyPropertyChanged();
@@ -140,7 +152,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          }
       }
 
-      public string Name => left[0].Parent.Name.Trim('*') + " -> " + right[0].Parent.Name.Trim('*');
+      public string Name => leftSource.Name.Trim('*') + " -> " + rightSource.Name.Trim('*');
       public bool IsMetadataOnlyChange => false;
       public ICommand Save { get; } = new StubCommand();
       public ICommand SaveAs => null;
@@ -192,10 +204,10 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       }
 
       public void ExpandSelection(int x, int y) {
-         var (child, point) = GetChildAt(x, y);
-         if (child == null) return;
-         RequestTabChange?.Invoke(this, new(child.Parent));
-         child.Parent.Goto.Execute(child.DataOffset + child.Width * point.Y + point.X);
+         var (source, address) = GetSourceAt(new Point(x, y));
+         if (source == null) return;
+         RequestTabChange?.Invoke(this, new(source));
+         source.Goto.Execute(address);
       }
 
       public IReadOnlyList<(int start, int end)> Find(string search, bool matchExactCase = false) => Array.Empty<(int, int)>();
@@ -208,17 +220,20 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public void FollowLink(int x, int y) { }
 
       public IReadOnlyList<IContextItem> GetContextMenuItems(Point point, IFileSystem fileSystem) {
-         var (child, location) = GetChildAt(point.X, point.Y);
-         if (child == null) return Array.Empty<IContextItem>();
-         var address = child.DataOffset + location.Y * child.Width + location.X;
+         var (source, address) = GetSourceAt(point);
+         if (source == null) return Array.Empty<IContextItem>();
          return new IContextItem[] { new ContextItem("Copy Address", arg => ((IFileSystem)arg).CopyText = address.ToAddress()) };
       }
 
       public bool IsSelected(Point point) {
+         if (point.X < 0 || point.X >= Width || point.X == leftWidth || point.Y < 0 || point.Y >= Height) return false;
+         if (point.Y + scrollValue >= SharedRows) return GetTailAddress(point.X, point.Y) >= 0;
          var (childIndex, childLine) = ConvertLine(point.Y);
          if (childIndex >= left.Count) return false;
-         if (point.X < leftWidth) return left[childIndex].IsSelected(new Point(point.X, childLine));
-         return right[childIndex].IsSelected(new Point(point.X - leftWidth - 1, childLine));
+         var child = point.X < leftWidth ? left[childIndex] : right[childIndex];
+         var column = point.X < leftWidth ? point.X : point.X - leftWidth - 1;
+         return column < child.Width && childLine < child.Height && AddressOf(child, column, childLine) < sharedLength &&
+            child.IsSelected(new Point(column, childLine));
       }
 
       public bool IsTable(Point point) => false;
@@ -262,14 +277,31 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          return (index, scrollLine - startOfNextSegment[index]);
       }
 
-      private (IChildViewPort child, Point point) GetChildAt(int x, int y) {
-         if (x < 0 || x >= Width || x == leftWidth || y < 0 || y >= Height) return default;
-         var (index, line) = ConvertLine(y);
+      private (IViewPort source, int address) GetSourceAt(Point point) {
+         if (point.X < 0 || point.X >= Width || point.X == leftWidth || point.Y < 0 || point.Y >= Height) return default;
+         if (point.Y + scrollValue >= SharedRows) {
+            var address = GetTailAddress(point.X, point.Y);
+            return address < 0 ? default : (tailSource, address);
+         }
+         var (index, line) = ConvertLine(point.Y);
          if (index >= left.Count) return default;
-         var child = x < leftWidth ? left[index] : right[index];
-         var column = x < leftWidth ? x : x - leftWidth - 1;
-         if (column >= child.Width || line >= child.Height || child[column, line].Format is Undefined) return default;
-         return (child, new Point(column, line));
+         var child = point.X < leftWidth ? left[index] : right[index];
+         var column = point.X < leftWidth ? point.X : point.X - leftWidth - 1;
+         var sharedAddress = AddressOf(child, column, line);
+         if (column >= child.Width || line >= child.Height || sharedAddress >= sharedLength || child[column, line].Format is Undefined) return default;
+         return (child.Parent, sharedAddress);
+      }
+
+      private static int AddressOf(IChildViewPort child, int column, int line) => child.DataOffset + child.Width * line + column;
+
+      // Address the unpaired range on demand so the number of rendered rows stays bounded by the viewport.
+      private int GetTailAddress(int x, int y) {
+         var row = y + scrollValue - SharedRows;
+         var column = TailOnLeft ? x : x - leftWidth - 1;
+         if (row < 0 || row >= TailRows || column < 0 || column >= TailWidth) return -1;
+         var offset = (long)row * TailWidth + column;
+         var address = sharedLength + offset;
+         return offset < tailLength && address < tailSource.Model.Count ? (int)address : -1;
       }
 
       private void FillCells() {
@@ -280,16 +312,25 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
          var (childIndex, childLine) = ConvertLine(0);
          for (int y = 0; y < Height; y++) {
+            if (y + scrollValue >= SharedRows) {
+               for (int x = 0; x < Width; x++) {
+                  var address = GetTailAddress(x, y);
+                  cell[x, y] = address < 0 ? defaultCell : new HexElement(tailSource.Model[address], false, None.Instance);
+               }
+               var firstAddress = GetTailAddress(TailOnLeft ? 0 : leftWidth + 1, y);
+               Headers.Add(firstAddress < 0 ? string.Empty : firstAddress.ToString("X6"));
+               continue;
+            }
             var childIsValid = childIndex < left.Count;
             for (int x = 0; x < leftWidth; x++) {
-               cell[x, y] = childIsValid ? left[childIndex][x, childLine] : defaultCell;
+               cell[x, y] = childIsValid && AddressOf(left[childIndex], x, childLine) < sharedLength ? left[childIndex][x, childLine] : defaultCell;
             }
             cell[leftWidth, y] = defaultCell;
             for (int x = 0; x < rightWidth; x++) {
-               cell[leftWidth + 1 + x, y] = childIsValid ? right[childIndex][x, childLine] : defaultCell;
+               cell[leftWidth + 1 + x, y] = childIsValid && AddressOf(right[childIndex], x, childLine) < sharedLength ? right[childIndex][x, childLine] : defaultCell;
             }
 
-            var hasHeader = childIsValid && left[childIndex].Headers.Count > childLine;
+            var hasHeader = childIsValid && left[childIndex].Headers.Count > childLine && AddressOf(left[childIndex], 0, childLine) < sharedLength;
             Headers.Add(hasHeader ? left[childIndex].Headers[childLine] : string.Empty);
             childLine += 1;
             if (childIsValid && y + scrollValue == startOfNextSegment[childIndex + 1] - 1) {

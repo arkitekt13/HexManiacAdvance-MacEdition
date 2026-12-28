@@ -4098,3 +4098,15 @@ Validation: The new regression reproduced stale backup bytes before the fix. Scr
 | tests/MacPackaging/notarization-1.0.9-verification.json | 1 | Record the signed source, public archive verification, and live update result. |
 
 Release verification: PRs 26 and 27 merged. The release reused the 629 focused assertions on the exact backup fix. Version and updater checks passed, and the signed assemblies passed the 610 script-workflow assertions and 18 bundle metadata assertions. The public download matched the notarized ZIP and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.8 updater detects 1.0.9.
+
+## 290 — Restore side-by-side ROM Diff on Mac
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/Views/TabContentTemplate.cs | 23 | Render the side-by-side comparison in the existing read-only hex view. |
+| src/HexManiac.Core/ViewModels/DiffViewPort.cs | 195 | Resolve navigation and address actions to the correct pane, ignore blank cells, and support keyboard scrolling. |
+| src/HexManiac.Core/ViewModels/ViewPort.cs | 816 | Capture the changed range before enforcing the one-result limit so Diff Since Last Save jumps correctly. |
+| tests/DiffView/Program.cs | 66 | Exercise both panes, scrolling, read-only behavior, source navigation, and the capped single jump in the Mac window. |
+| tests/DiffView/DiffView.csproj | 1 | Register the focused headless comparison regression with the Mac verification runner. |
+
+Validation: The new regression reproduced the missing view and incorrect single-result jump before the fix. DiffView passed 14 assertions, the existing FindKeyboard group passed 64 shared-view assertions, and all 33 upstream Diff tests passed. Comparisons preserve ROM bytes, sidecars, and Undo history.

@@ -99,7 +99,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public ICommand Scroll => StubCommand<Direction>(ref scrollCommand, ExecuteScroll);
       private void ExecuteScroll(Direction direction) {
          if (direction == Direction.Up) ScrollValue -= 1;
-         if (direction == Direction.Up) ScrollValue += 1;
+         if (direction == Direction.Down) ScrollValue += 1;
          if (direction == Direction.PageUp) ScrollValue -= height;
          if (direction == Direction.PageDown) ScrollValue += height;
       }
@@ -119,10 +119,8 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public IDataModel Model => null;
 
       public IDataModel ModelFor(Point p) {
-         var (childIndex, childLine) = ConvertLine(0);
-         if (p.X == leftWidth) return null;
-         if (p.X < leftWidth) return left[childIndex].ModelFor(new Point(p.X, childLine));
-         return right[childIndex].ModelFor(new Point(p.X - leftWidth - 1, childLine));
+         var (child, point) = GetChildAt(p.X, p.Y);
+         return child?.ModelFor(point);
       }
 
       public bool HasTools => false;
@@ -131,7 +129,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
       public ChangeHistory<ModelDelta> ChangeHistory { get; }
 
-      public IToolTrayViewModel Tools => null;
+      public IToolTrayViewModel Tools { get; } = new EmptyToolTray();
 
       public byte[] FindBytes {
          get { return left[0].FindBytes; }
@@ -194,19 +192,10 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       }
 
       public void ExpandSelection(int x, int y) {
-         if (x < leftWidth) {
-            RequestTabChange(this, new(left[0].Parent));
-            var (childIndex, childLine) = ConvertLine(y);
-            var child = left[childIndex];
-            var targetAddress = child.DataOffset + child.Width * childLine;
-            left[0].Parent.Goto.Execute(targetAddress + x);
-         } else if (x > leftWidth + 1) {
-            RequestTabChange(this, new(right[0].Parent));
-            var (childIndex, childLine) = ConvertLine(y);
-            var child = right[childIndex];
-            var targetAddress = child.DataOffset + child.Width * childLine;
-            right[0].Parent.Goto.Execute(targetAddress + x - leftWidth - 1);
-         }
+         var (child, point) = GetChildAt(x, y);
+         if (child == null) return;
+         RequestTabChange?.Invoke(this, new(child.Parent));
+         child.Parent.Goto.Execute(child.DataOffset + child.Width * point.Y + point.X);
       }
 
       public IReadOnlyList<(int start, int end)> Find(string search, bool matchExactCase = false) => Array.Empty<(int, int)>();
@@ -219,15 +208,10 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
       public void FollowLink(int x, int y) { }
 
       public IReadOnlyList<IContextItem> GetContextMenuItems(Point point, IFileSystem fileSystem) {
-         var results = new List<IContextItem>();
-         results.Add(new ContextItem("Copy Address", arg => {
-            var fileSystem = (IFileSystem)arg;
-            var (childIndex, childLine) = ConvertLine(point.Y);
-            var address = left[childIndex].DataOffset + childLine * left[childIndex].Width + point.X;
-            if (point.X > leftWidth) address = right[childIndex].DataOffset + childLine * right[childIndex].Width + point.X - leftWidth - 1;
-            fileSystem.CopyText = address.ToAddress();
-         }));
-         return results;
+         var (child, location) = GetChildAt(point.X, point.Y);
+         if (child == null) return Array.Empty<IContextItem>();
+         var address = child.DataOffset + location.Y * child.Width + location.X;
+         return new IContextItem[] { new ContextItem("Copy Address", arg => ((IFileSystem)arg).CopyText = address.ToAddress()) };
       }
 
       public bool IsSelected(Point point) {
@@ -276,6 +260,16 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          if (index >= 0) return (index, 0);
          index = ~index - 1;
          return (index, scrollLine - startOfNextSegment[index]);
+      }
+
+      private (IChildViewPort child, Point point) GetChildAt(int x, int y) {
+         if (x < 0 || x >= Width || x == leftWidth || y < 0 || y >= Height) return default;
+         var (index, line) = ConvertLine(y);
+         if (index >= left.Count) return default;
+         var child = x < leftWidth ? left[index] : right[index];
+         var column = x < leftWidth ? x : x - leftWidth - 1;
+         if (column >= child.Width || line >= child.Height || child[column, line].Format is Undefined) return default;
+         return (child, new Point(column, line));
       }
 
       private void FillCells() {

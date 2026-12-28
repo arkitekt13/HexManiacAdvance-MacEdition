@@ -4151,3 +4151,13 @@ Release verification: PRs 30 and 31 merged. The release reused 33 Mac Diff asser
 | tests/ExternalFileChanges/Program.cs | 143 | Verify that failed reads preserve history, a successful retry clears stale entries, and new edits undo to the reloaded bytes. |
 
 Validation: The released 1.0.11 Core reproduced stale Undo after an external reload. ExternalFileChanges passed 45 assertions, ScriptWorkflowSafety passed 610, and all 39 focused Core ChangeHistory tests passed.
+
+## 295 — Publish the external reload repair in Mac Edition 1.0.12
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the Mac release version to 1.0.12 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.12.md | 1 | Document the new reload baseline and safeguards for unsaved work. |
+| tests/MacPackaging/notarization-1.0.12-verification.json | 1 | Record the signed build, public archive verification, and live updater result. |
+
+Release verification: PRs 32 and 33 merged. The release reused the passing reload, script-workflow, and Core history checks. The signed assemblies passed all 45 watcher assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.11 updater detects 1.0.12.

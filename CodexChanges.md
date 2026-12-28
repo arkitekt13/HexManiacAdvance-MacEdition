@@ -4131,3 +4131,13 @@ Release verification: PRs 28 and 29 merged. The release reused the 14 Diff and 6
 | src/HexManiac.Tests/DiffTests.cs | 199 | Cover the tail-only comparison when the shorter ROM ends at an unaligned address. |
 
 Validation: The two unequal-length Mac comparisons fail against 1.0.10 and pass with the fix. The focused headless group passed 33 assertions and all 33 Core Diff tests passed. No full-suite repeat was needed for this change.
+
+## 293 — Publish expanded-ROM comparison in Mac Edition 1.0.11
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the Mac release version to 1.0.11 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.11.md | 1 | Document read-only comparisons between different-size ROMs. |
+| tests/MacPackaging/notarization-1.0.11-verification.json | 1 | Record the signed build, public archive verification, and live updater result. |
+
+Release verification: PRs 30 and 31 merged. The release reused 33 Mac Diff assertions and 33 passing Core Diff tests. The signed assemblies passed the Mac Diff regression, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.10 updater detects 1.0.11.

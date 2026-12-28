@@ -4067,3 +4067,14 @@ Release verification: All 91 Mac groups passed with 25,430 assertions and no ski
 Validation: The expanded keyboard regression reproduces the F3 exception with the previous Core build and passes 64 assertions with the fix. FindKeyboard, GotoFocus, MapZoom, ScriptMapNavigation, SaveSafety, and ScriptWorkflowSafety pass 2,060 focused headless assertions. Searches preserve the tested ROM bytes, TOML sidecars, and Undo history. Existing projects require no migration.
 
 Release follow-up: Preserve Find on viewports that do not expose a model, as covered by the existing upstream single-result and navigation tests.
+
+## 287 — Publish the Find repair in Mac Edition 1.0.8
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the independent Mac version to 1.0.8 and retain Core/TOML version 0.6.1. |
+| tests/StartupUpdates/Program.cs | 29 | Verify 1.0.7 update detection and derive the future test release from the current version. |
+| docs/RELEASE_NOTES_1.0.8.md | 1 | Document Find navigation, Map View search, and compatibility with existing projects. |
+| tests/MacPackaging/notarization-1.0.8-verification.json | 1 | Record the source, notarization, public download, and live updater verification. |
+
+Release verification: PRs 24 and 25 merged. The corrected Find source passed all 91 Mac groups with 25,444 assertions. Upstream unit and integration tests passed 1,670 and 26 cases respectively, with zero failures and optional ROM cases skipped. The signed candidate passed 871 lifecycle, 64 Find, and 18 bundle metadata assertions. Apple's accepted ticket, strict signature, Gatekeeper, and the checksum were verified on the public download. The released 1.0.7 updater detects 1.0.8.

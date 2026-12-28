@@ -12,8 +12,8 @@ working Mac port. Thank you both for making this edition possible.
 
 Mac Edition is maintained by [arkitekt13](https://github.com/arkitekt13).
 
-**Mac Edition 1.0.7 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
-Version 1.0.7 helps existing SCADE projects add the Regional Dex table through HMA. See the [1.0.7 release notes](docs/RELEASE_NOTES_1.0.7.md).
+**Mac Edition 1.0.8 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
+Version 1.0.8 fixes Find Next and Previous and lets Find search the current ROM from Map View. See the [1.0.8 release notes](docs/RELEASE_NOTES_1.0.8.md).
 
 See the [feature and accomplishment summary](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf).
 Maintainers can follow the [signing and notarization guide](docs/MAC_SIGNING.md) for future releases.
@@ -120,7 +120,7 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 
 See the [accomplishments PDF](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf) for a grouped summary and measured improvements, or the [detailed changelog](CodexChanges.md) for individual fixes and validation.
 
-The 1.0.7 source passed **91 groups / 25,430 assertions** with zero failures or skips. The signed runtime passed another **871 lifecycle assertions**, and the public ZIP matches the notarized archive. See the [release verification record](tests/MacPackaging/notarization-1.0.7-verification.json).
+The 1.0.8 Find update passed **91 groups / 25,444 assertions** with zero failures or skips. The signed runtime passed **871 lifecycle assertions**, and the public ZIP matches the notarized archive. See the [release verification record](tests/MacPackaging/notarization-1.0.8-verification.json).
 
 ## Help
 

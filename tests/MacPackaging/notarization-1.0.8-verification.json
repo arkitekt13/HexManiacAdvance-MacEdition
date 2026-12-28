@@ -1,0 +1,37 @@
+{
+  "app_version": "1.0.8",
+  "core_metadata_version": "0.6.1",
+  "tag_commit": "2cd5d2ef97aaf6bcb789113660aadf03dd72378f",
+  "build_commit": "5b1d8cadf3d1d3da01e02943b2dcd1abfe814a50",
+  "find_verification_commit": "58662ff63ac4d83eaf005f3965946ffdb2453695",
+  "tag_delta_from_build": "Future-version fixture in tests/StartupUpdates/Program.cs only",
+  "release_url": "https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.8",
+  "published_at": "2026-12-28T15:36:05Z",
+  "notarization": {
+    "status": "Accepted",
+    "submission": "abf48543-c9f6-464b-8fa9-23bc4e9b145c",
+    "issues": null
+  },
+  "package": {
+    "file": "HexManiacAdvance-MacEdition-1.0.8-osx-arm64.zip",
+    "bytes": 73123773,
+    "sha256": "e33799255ab03f7b1b0ceb763a4ca12a62464ce143edfc25899fa1b776efd02e",
+    "public_download_matches": true,
+    "gatekeeper_after_extraction": "accepted; Notarized Developer ID",
+    "roms_or_saves_included": false
+  },
+  "checks": {
+    "mac_groups": 91,
+    "mac_assertions": 25444,
+    "upstream_unit": { "passed": 1670, "failed": 0, "optional_skips": 1048 },
+    "upstream_integration": { "passed": 26, "failed": 0, "optional_skips": 41 },
+    "signed_runtime_lifecycle_assertions": 871,
+    "signed_assembly_find_assertions": 64,
+    "signed_bundle_metadata_assertions": 18
+  },
+  "public_update_probe": {
+    "released_1.0.7_detects_1.0.8": true,
+    "1.0.8_repeats_notice": false
+  },
+  "coverage_limit": "The Find and lifecycle checks were headless. The update probe used the released assemblies and live GitHub feed with isolated caches."
+}

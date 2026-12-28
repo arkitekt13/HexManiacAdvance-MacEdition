@@ -4110,3 +4110,13 @@ Release verification: PRs 26 and 27 merged. The release reused the 629 focused a
 | tests/DiffView/DiffView.csproj | 1 | Register the focused headless comparison regression with the Mac verification runner. |
 
 Validation: The new regression reproduced the missing view and incorrect single-result jump before the fix. DiffView passed 14 assertions, the existing FindKeyboard group passed 64 shared-view assertions, and all 33 upstream Diff tests passed. Comparisons preserve ROM bytes, sidecars, and Undo history.
+
+## 291 — Publish the Mac Diff repair in 1.0.10
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the independent Mac release version to 1.0.10 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.10.md | 1 | Document side-by-side comparison, source navigation, and the single-result jump. |
+| tests/MacPackaging/notarization-1.0.10-verification.json | 1 | Record the signed build, public archive verification, and live updater result. |
+
+Release verification: PRs 28 and 29 merged. The release reused the 14 Diff and 64 shared-view assertions plus all 33 passing Core Diff tests. The signed assemblies passed the Mac Diff regression, and the signed bundle passed 18 version and project metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper verification after extraction. The released 1.0.9 updater detects 1.0.10.

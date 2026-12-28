@@ -12,8 +12,8 @@ working Mac port. Thank you both for making this edition possible.
 
 Mac Edition is maintained by [arkitekt13](https://github.com/arkitekt13).
 
-**Mac Edition 1.0.9 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
-Export Backup now includes pending script edits and reports success after both the backup ROM and TOML are written. See the [1.0.9 release notes](docs/RELEASE_NOTES_1.0.9.md).
+**Mac Edition 1.0.10 is released for Apple Silicon**, signed with Developer ID and notarized by Apple.
+Side-by-side ROM comparison is restored, and Diff Since Last Save jumps to the full changed range when limited to one result. See the [1.0.10 release notes](docs/RELEASE_NOTES_1.0.10.md).
 
 See the [feature and accomplishment summary](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf).
 Maintainers can follow the [signing and notarization guide](docs/MAC_SIGNING.md) for future releases.
@@ -120,7 +120,7 @@ and creator notes are preserved with the bundled utilities; HMA provides their i
 
 See the [accomplishments PDF](output/pdf/HexManiacAdvance_MacEdition_Accomplishments.pdf) for a grouped summary and measured improvements, or the [detailed changelog](CodexChanges.md) for individual fixes and validation.
 
-The 1.0.9 backup fix passed **629 focused assertions**, and the public ZIP matches the notarized archive. The released 1.0.8 updater detects 1.0.9. See the [release verification record](tests/MacPackaging/notarization-1.0.9-verification.json).
+The 1.0.10 Diff checks passed, and the public ZIP matches the notarized archive. The released 1.0.9 updater detects 1.0.10. See the [release verification record](tests/MacPackaging/notarization-1.0.10-verification.json).
 
 ## Help
 

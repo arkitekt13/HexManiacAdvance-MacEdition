@@ -501,6 +501,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
       public ObservableCollection<string> RecentFiles { get; }
       public ObservableCollection<RecentFileViewModel> RecentFileViewModels { get; } = new ObservableCollection<RecentFileViewModel>();
+      public IEnumerable<RecentFileViewModel> WelcomeRecentFileViewModels => RecentFileViewModels.Take(4);
 
       #endregion
 
@@ -1537,8 +1538,9 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
                   Open.Execute(loadedFile);
                }
             }));
-            NotifyPropertyChanged(nameof(RecentFileMenuEnabled));
          }
+         NotifyPropertyChanged(nameof(RecentFileMenuEnabled));
+         NotifyPropertyChanged(nameof(WelcomeRecentFileViewModels));
       }
 
       private void TabChangeRequested(object sender, TabChangeRequestedEventArgs args) {

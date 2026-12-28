@@ -74,9 +74,9 @@ try{
  Button[] Rows() => recentPanel.GetVisualDescendants().OfType<Button>()
     .Where(button => button.DataContext is RecentFileViewModel).ToArray();
  var rows = Rows();
- Check(recentPanel.IsEffectivelyVisible && rows.Length == recentPaths.Length, "Welcome displays the populated Open Recent list.");
- Check(rows.Select(row => row.Command).SequenceEqual(recentEditor.RecentFileViewModels.Select(entry => entry.Open)),
-    "The welcome rows use the exact Open Recent commands in the same order.");
+ Check(recentPanel.IsEffectivelyVisible && rows.Length == 4, "Welcome displays only four of the five recent projects.");
+ Check(rows.Select(row => row.Command).SequenceEqual(recentEditor.RecentFileViewModels.Take(4).Select(entry => entry.Open)),
+    "The welcome rows use the four most recent Open Recent commands in order.");
  for (int i = 0; i < copies.Length; i++) {
     var row = rows[i];
     var folder = row.GetVisualDescendants().OfType<TextBlock>().Single(label => label.Name == "RecentProjectFolder");
@@ -92,7 +92,10 @@ try{
 
  var fileMenu = NativeMenu.GetMenu(recentWindow)!.Items.OfType<NativeMenuItem>().Single(item => item.Header == "File").Menu!;
  var recentMenu = fileMenu.Items.OfType<NativeMenuItem>().Single(item => item.Header == "Open Recent");
- var nativeEntry = recentMenu.Menu!.Items.OfType<NativeMenuItem>().Single(item => item.Command == rows[1].Command);
+ var nativeEntries = recentMenu.Menu!.Items.OfType<NativeMenuItem>().ToArray();
+ Check(nativeEntries.Length == 5 && nativeEntries.Select(item => item.Command).SequenceEqual(recentEditor.RecentFileViewModels.Select(entry => entry.Open)),
+    "File → Open Recent keeps all five project commands in order.");
+ var nativeEntry = nativeEntries.Single(item => item.Command == rows[1].Command);
  var movedCopy = copies[1] + ".moved";
  File.Move(copies[1], movedCopy);
 
@@ -128,8 +131,9 @@ try{
  Check(!welcome.IsEffectivelyVisible, "Opening a recent project hides the welcome screen.");
  recentEditor.SelectedTab.Close.Execute(recentFs);
  LayoutWelcome();
- Check(welcome.IsEffectivelyVisible && Rows()[0].DataContext is RecentFileViewModel mostRecent && mostRecent.LongName == copies[1],
-    "Closing the project brings welcome back with the opened copy first.");
+ var reopenedOrder = new[] { copies[1], copies[0], recentPaths[2], recentPaths[3] };
+ Check(welcome.IsEffectivelyVisible && Rows().Select(row => ((RecentFileViewModel)row.DataContext!).LongName).SequenceEqual(reopenedOrder),
+    "Closing the project brings welcome back with the latest four projects and the opened copy first.");
  recentWindow.Width = 500;
  recentWindow.Height = 400;
  LayoutWelcome();

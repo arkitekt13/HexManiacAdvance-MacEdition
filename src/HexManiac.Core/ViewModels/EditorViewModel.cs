@@ -1176,7 +1176,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
             if (viewPort == null) continue;
             var model = viewPort.Model;
             // Prefer the selected view of a ROM when several tabs share the same model.
-            if (model == selectedViewPort?.Model && viewPort != selectedViewPort) continue;
+            if (selectedViewPort != null && model == selectedViewPort.Model && viewPort != selectedViewPort) continue;
             if (!searchedModels.Add(model)) continue;
             model?.InitializationWorkload.Wait();
             results.AddRange(viewPort.Find(search, MatchExactCase).Select(offset => (viewPort, offset.start, offset.end)));

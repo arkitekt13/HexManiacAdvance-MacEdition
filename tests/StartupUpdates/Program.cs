@@ -16,7 +16,7 @@ byte[] Releases(string tag = "v0.6.2", string asset = "HexManiacAdvance-osx-arm6
       assets = new[] { new { name = asset, state, size, browser_download_url = repo + "/releases/download/" + tag + "/" + asset } }
    }});
 bool Available(byte[] json, string current = "0.6.1", Architecture arch = Architecture.Arm64) => MacUpdateChecker.HasCompatibleUpdate(json, current, arch);
-Check(AppIdentity.VersionNumber == "1.0.13", "The Mac updater reads the independent 1.0.13 app version.");
+Check(AppIdentity.VersionNumber == "1.0.14", "The Mac updater reads the independent 1.0.14 app version.");
 Check(!Available(Releases("v1.0.0"),AppIdentity.VersionNumber) && !Available(Releases("v0.6.2"),AppIdentity.VersionNumber), "Same Mac release and newer upstream 0.x versions do not update Mac 1.0.");
 Check(Available(Releases("v1.0.0"),"0.6.1"), "Existing 0.6.1 clients can discover the Mac 1.0 release.");
 Check(Available(Releases("v1.0.1", "HexManiacAdvance-MacEdition-1.0.1-osx-arm64.zip"),"1.0.0"), "Released 1.0.0 clients discover the 1.0.1 repair archive.");
@@ -26,8 +26,8 @@ Check(Available(Releases("v1.0.3"),"1.0.2"), "Existing 1.0.2 clients discover th
 Check(!Available(Releases("v1.0.3"),AppIdentity.VersionNumber), "The current release is not offered again.");
 Check(Available(Releases("v1.0.5"),"1.0.4"), "Existing 1.0.4 clients discover the 1.0.5 release.");
 Check(Available(Releases("v1.0.6"),"1.0.5"), "Existing 1.0.5 clients discover the 1.0.6 release.");
-Check(Available(Releases("v1.0.13"),"1.0.12"), "Existing 1.0.12 clients discover the 1.0.13 release.");
-Check(!Available(Releases("v1.0.13"),AppIdentity.VersionNumber), "The current release is not offered again.");
+Check(Available(Releases("v1.0.14"),"1.0.13"), "Existing 1.0.13 clients discover the 1.0.14 release.");
+Check(!Available(Releases("v1.0.14"),AppIdentity.VersionNumber), "The current release is not offered again.");
 var currentMacVersion = Version.Parse(AppIdentity.VersionNumber);
 var nextMacPatch = new Version(currentMacVersion.Major, currentMacVersion.Minor, currentMacVersion.Build + 1);
 Check(Available(Releases($"v{nextMacPatch}"),AppIdentity.VersionNumber), "A later Mac patch release is discovered.");

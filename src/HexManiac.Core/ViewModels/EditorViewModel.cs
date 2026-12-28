@@ -1530,6 +1530,10 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
                CanExecute = arg => true,
                Execute = arg => {
                   var loadedFile = fileSystem.LoadFile(closureFile);
+                  if (loadedFile == null) {
+                     ErrorMessage = $"Recent project is unavailable: {closureFile}";
+                     return;
+                  }
                   Open.Execute(loadedFile);
                }
             }));

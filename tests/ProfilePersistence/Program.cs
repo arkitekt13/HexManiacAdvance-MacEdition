@@ -43,6 +43,7 @@ try{
  }
  var recentPaths = copies.Concat(paths.Take(3)).ToArray();
  var openedPaths = new List<string>();
+ int pickerCalls = 0;
  var recentFs = new StubFileSystem {
     MetadataFor = name => name == EditorViewModel.ApplicationName
        ? new[] { "RecentFilesFormat = Json", $"RecentFiles = {JsonSerializer.Serialize(recentPaths)}" }
@@ -50,8 +51,9 @@ try{
     Exists = File.Exists,
     LoadFile = path => {
        openedPaths.Add(path);
-       return new LoadedFile(path, File.ReadAllBytes(path));
+       return File.Exists(path) ? new LoadedFile(path, File.ReadAllBytes(path)) : null;
     },
+    OpenFile = (_, _) => { pickerCalls++; return null; },
     SaveMetadata = (_, _) => true,
  };
  var recentEditor = new EditorViewModel(recentFs, InstantDispatch.Instance);
@@ -82,9 +84,39 @@ try{
        "Identically named projects show distinct parent folders and their full paths on hover.");
  }
  var point = rows[1].TranslatePoint(new Avalonia.Point(rows[1].Bounds.Width / 2, rows[1].Bounds.Height / 2), recentWindow)!.Value;
- recentWindow.MouseMove(point);
- recentWindow.MouseDown(point, MouseButton.Left);
- recentWindow.MouseUp(point, MouseButton.Left);
+ void ClickSecondRecentRow() {
+    recentWindow.MouseMove(point);
+    recentWindow.MouseDown(point, MouseButton.Left);
+    recentWindow.MouseUp(point, MouseButton.Left);
+ }
+
+ var fileMenu = NativeMenu.GetMenu(recentWindow)!.Items.OfType<NativeMenuItem>().Single(item => item.Header == "File").Menu!;
+ var recentMenu = fileMenu.Items.OfType<NativeMenuItem>().Single(item => item.Header == "Open Recent");
+ var nativeEntry = recentMenu.Menu!.Items.OfType<NativeMenuItem>().Single(item => item.Command == rows[1].Command);
+ var movedCopy = copies[1] + ".moved";
+ File.Move(copies[1], movedCopy);
+
+ ClickSecondRecentRow();
+ LayoutWelcome();
+ var welcomeError = welcome.FindControl<Border>("WelcomeError")!;
+ var welcomeReportedPath = welcomeError.IsEffectivelyVisible && welcomeError.GetVisualDescendants().OfType<TextBlock>()
+    .Any(label => label.Text?.Contains(copies[1], StringComparison.Ordinal) == true);
+ recentEditor.ClearError.Execute(null);
+
+ nativeEntry.Command!.Execute(nativeEntry.CommandParameter);
+ LayoutWelcome();
+ Check(pickerCalls == 0 && recentEditor.Count == 0 && openedPaths.SequenceEqual(new[] { copies[1], copies[1] }),
+    "Both recent entry points try only the missing path without opening a picker or tab.");
+ Check(welcomeReportedPath, "The welcome row displays the missing project's full path in the welcome error.");
+ Check(recentEditor.ShowError && recentEditor.ErrorMessage.Contains(copies[1], StringComparison.Ordinal),
+    "File → Open Recent reports the missing project's full path.");
+ Check(recentEditor.RecentFiles.SequenceEqual(recentPaths), "A failed recent open keeps the same list for retry.");
+
+ recentEditor.ClearError.Execute(null);
+ File.Move(movedCopy, copies[1]);
+ openedPaths.Clear();
+ LayoutWelcome();
+ ClickSecondRecentRow();
  var openTimer = Stopwatch.StartNew();
  while (recentEditor.Count == 0 && openTimer.Elapsed.TotalSeconds < 10) {
     LayoutWelcome();

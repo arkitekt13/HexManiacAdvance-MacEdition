@@ -4210,3 +4210,13 @@ Release verification: PRs 36 and 37 merged. The release reused all 45 ProfilePer
 | tests/ProfilePersistence/Program.cs | 77 | Verify four welcome rows, five native menu entries, and updated welcome ordering after reopening a project. |
 
 Validation: The regression reproduced five welcome rows on 1.0.14. With the cap, ProfilePersistence passed 46 assertions and WelcomeScreen passed 38.
+
+## 301 — Publish the four-project welcome screen in Mac Edition 1.0.15
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Avalonia/MacAssemblyInfo.cs | 11 | Set the Mac release version to 1.0.15 and retain Core/TOML version 0.6.1. |
+| docs/RELEASE_NOTES_1.0.15.md | 1 | Document four projects on the welcome screen and five in File → Open Recent. |
+| tests/MacPackaging/notarization-1.0.15-verification.json | 1 | Record signing, notarization, public archive verification, and the live updater result. |
+
+Release verification: PRs 38 and 39 merged. The release reused 46 ProfilePersistence and 38 WelcomeScreen assertions. The signed assemblies passed all 46 profile assertions, and the signed bundle passed 18 version and metadata checks. The public ZIP matched the notarized archive and passed signature, ticket, and Gatekeeper checks after extraction. The released 1.0.14 updater detects 1.0.15.

@@ -1,3 +1,11 @@
+# Mac Edition 1.0.11
+
+Side-by-side Diff can compare an expanded ROM with an older backup and show the extra bytes on the longer ROM's side.
+
+[Download 1.0.11](https://github.com/arkitekt13/HexManiacAdvance-MacEdition/releases/tag/v1.0.11) · [1.0.11 notes](docs/RELEASE_NOTES_1.0.11.md)
+
+---
+
 # Mac Edition 1.0.10
 
 Side-by-side ROM comparison is restored on Mac, and Diff Since Last Save selects the correct changed range when limited to one result.

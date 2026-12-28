@@ -814,8 +814,8 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
                   else break;
                }
                resultsTab.Add(CreateChildView(i, i + length - 1), i, i + length - 1);
-               if (resultsTab.ResultCount >= maxSegments) break;
                if (firstResultLength == 0) (firstResultStart, firstResultLength) = (i, length);
+               if (resultsTab.ResultCount >= maxSegments) break;
                i += length;
             }
 

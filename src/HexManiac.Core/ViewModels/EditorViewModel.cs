@@ -825,29 +825,33 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          find.CanExecute = CanAlwaysExecute;
          find.Execute = arg => FindExecuted((string)arg);
 
-         findPrevious.CanExecute = arg => recentFindResults.Any(pair => pair.tab == SelectedTab);
+         findPrevious.CanExecute = arg => recentFindResults.Any(pair => pair.tab == GetFindViewPort(SelectedTab));
          findPrevious.Execute = arg => {
+            var selectedViewPort = GetFindViewPort(SelectedTab);
             int attemptCount = 0;
             while (attemptCount < recentFindResults.Length) {
                attemptCount++;
                currentFindResultIndex--;
                if (currentFindResultIndex < 0) currentFindResultIndex += recentFindResults.Length;
                var (tab, start, end) = recentFindResults[currentFindResultIndex];
-               if (tab != SelectedTab) continue;
+               if (tab != selectedViewPort) continue;
+               SelectFindViewPort(tab);
                JumpTo(tab, start, end);
                break;
             }
          };
 
-         findNext.CanExecute = arg => recentFindResults.Any(pair => pair.tab == SelectedTab);
+         findNext.CanExecute = findPrevious.CanExecute;
          findNext.Execute = arg => {
+            var selectedViewPort = GetFindViewPort(SelectedTab);
             int attemptCount = 0;
             while (attemptCount < recentFindResults.Length) {
                attemptCount++;
                currentFindResultIndex++;
                if (currentFindResultIndex >= recentFindResults.Length) currentFindResultIndex -= recentFindResults.Length;
                var (tab, start, end) = recentFindResults[currentFindResultIndex];
-               if (tab != SelectedTab) continue;
+               if (tab != selectedViewPort) continue;
+               SelectFindViewPort(tab);
                JumpTo(tab, start, end);
                break;
             }
@@ -855,6 +859,14 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
          showFind.CanExecute = CanAlwaysExecute;
          showFind.Execute = arg => FindControlVisible = (bool)(arg ?? !FindControlVisible);
+      }
+
+      private static IViewPort GetFindViewPort(ITabContent tab) => tab is MapEditorViewModel map ? map.ViewPort : tab as IViewPort;
+
+      private void SelectFindViewPort(IViewPort viewPort) {
+         var index = tabs.IndexOf(viewPort);
+         if (index < 0) Add(viewPort);
+         else if (index != SelectedIndex) SelectedIndex = index;
       }
 
       private static void JumpTo(IViewPort tab, int start, int end) {
@@ -1157,25 +1169,25 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          if (search == null) search = findText;
          var results = new List<(IViewPort, int start, int end)>();
 
-         var searchedModels = new List<IDataModel>();
-         foreach (var tab in tabs) {
-            bool searchThisTab = searchAllFiles || tab == SelectedTab;
-            if (searchThisTab && tab is IViewPort viewPort &&
-               searchedModels.All(model => model != viewPort.Model)
-            ) {
-               if (tab != SelectedTab && tabs.Any(tab => tab is IViewPort vp1 && vp1 == SelectedTab && vp1.Model == viewPort.Model)) {
-                  // don't include results from this tab
-                  // a different tab has the same model and is selected
-                  // we'll get results from that tab instead.
-               } else {
-                  viewPort.Model?.InitializationWorkload.Wait();
-                  results.AddRange(viewPort.Find(search, MatchExactCase).Select(offset => (viewPort, offset.start, offset.end)));
-                  searchedModels.Add(viewPort.Model);
-               }
-            }
+         var selectedViewPort = GetFindViewPort(SelectedTab);
+         var searchViewPorts = searchAllFiles ? tabs.Select(GetFindViewPort) : new[] { selectedViewPort };
+         var searchedModels = new HashSet<IDataModel>();
+         foreach (var viewPort in searchViewPorts) {
+            var model = viewPort?.Model;
+            if (model == null) continue;
+            // Prefer the selected view of a ROM when several tabs share the same model.
+            if (model == selectedViewPort?.Model && viewPort != selectedViewPort) continue;
+            if (!searchedModels.Add(model)) continue;
+            model.InitializationWorkload.Wait();
+            results.AddRange(viewPort.Find(search, MatchExactCase).Select(offset => (viewPort, offset.start, offset.end)));
          }
 
          FindControlVisible = false;
+
+         recentFindResults = results.ToArray();
+         currentFindResultIndex = 0;
+         findPrevious.RaiseCanExecuteChanged();
+         findNext.RaiseCanExecuteChanged();
 
          if (results.Count == 0) {
             if (search.Length < 4) {
@@ -1186,13 +1198,9 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
             return;
          }
 
-         recentFindResults = results.ToArray();
-         findPrevious.CanExecuteChanged.Invoke(findPrevious, EventArgs.Empty);
-         findNext.CanExecuteChanged.Invoke(findNext, EventArgs.Empty);
-
          if (results.Count == 1) {
             var (tab, start, end) = results[0];
-            SelectedIndex = tabs.IndexOf(tab);
+            SelectFindViewPort(tab);
             tab.Goto.Execute(start.ToString("X2"));
             if (tab is ViewPort viewPort) SearchResultsViewPort.SelectRange(viewPort, new SelectionRange { Start = start, End = end });
             return;

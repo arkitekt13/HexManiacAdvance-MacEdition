@@ -4054,3 +4054,14 @@ Release verification: All 91 Mac groups passed with 25,428 assertions and no ski
 | tests/ScadeIkarusInstaller/Program.cs | 220 | Check edited older projects on both SCADE variants, format conflicts, undo and redo, and save and reopen. |
 
 Release verification: All 91 Mac groups passed with 25,430 assertions and no skips. The upgrade and installer passed 152 real-ROM assertions, and the signed package passed 871 lifecycle and 18 metadata assertions. PR 23 was merged and 1.0.7 published. The public ZIP matches the notarized archive, and the released 1.0.6 updater detects 1.0.7. See tests/MacPackaging/notarization-1.0.7-verification.json.
+
+## 286 — Reset Find navigation and search the owning ROM from Map View
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 824 | Resolve Find navigation to the owning ROM from Map View and open its hex tab when needed. |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 1168 | Replace the active hits and reset the navigation index for each submitted query, including zero-hit searches, and search each open ROM only once. |
+| tests/FindKeyboard/Program.cs | 126 | Reproduce the large-to-single result crash with F3 and verify Current File, All Files, and navigation from a rendered Map View. |
+| tests/FindKeyboard/FindKeyboard.csproj | 8 | Reuse the fabricated map fixture for the Map View regression. |
+
+Validation: The expanded keyboard regression reproduces the F3 exception with the previous Core build and passes 64 assertions with the fix. FindKeyboard, GotoFocus, MapZoom, ScriptMapNavigation, SaveSafety, and ScriptWorkflowSafety pass 2,060 focused headless assertions. Searches preserve the tested ROM bytes, TOML sidecars, and Undo history. Existing projects require no migration.

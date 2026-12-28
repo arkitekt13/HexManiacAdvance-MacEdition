@@ -261,4 +261,71 @@ using (var f = new WorkflowFixture()) {
    f.View.ConsiderReload(new StubFileSystem { LoadFile = _ => { reads++; return null; } });
    Check(reads == 0 && f.Tool.HasPendingScriptChanges, "External reload must not overwrite a pending source draft on an otherwise saved model.");
 }
+using (var f = new WorkflowFixture()) {
+   var sourceRom = File.ReadAllBytes(f.FileName);
+   var sourceToml = File.ReadAllBytes(f.MetadataFile);
+   var messages = new List<string>();
+   f.View.OnMessage += (_, message) => messages.Add(message);
+   f.FileSystem.RequestText = (_, _) => "script checkpoint";
+   f.FileSystem.Exists = File.Exists;
+   f.Edit(WorkflowFixture.Source(1, 2), settle: false);
+   f.View.ExportBackup.Execute(f.FileSystem);
+   f.Dispatch.Flush();
+   var directory = Path.Combine(f.Folder, "backups");
+   var backup = Path.Combine(directory, "synthetic_backup0__script_checkpoint.gba");
+   Check(File.ReadAllBytes(backup)[WorkflowFixture.Root + 4] == 2 && !f.Tool.HasUncompiledScriptChanges,
+      "Backup includes script edits pending at the time of export.");
+   var metadata = new StoredMetadata(File.ReadAllLines(Path.ChangeExtension(backup, ".toml")));
+   Check(metadata.NamedAnchors.Any(anchor => anchor.Name == "workflow.root") && messages.Count == 1,
+      "A complete ROM and TOML pair retains custom anchors and reports success.");
+   Check(File.ReadAllBytes(f.FileName).SequenceEqual(sourceRom) && File.ReadAllBytes(f.MetadataFile).SequenceEqual(sourceToml),
+      "Backup never saves the original ROM or sidecar.");
+   Check(!f.View.ChangeHistory.IsSaved && f.View.Undo.CanExecute(null), "Backing up compiled edits leaves the source dirty and undoable.");
+
+   var saveMetadata = f.FileSystem.SaveMetadata;
+   var attemptedMetadata = new List<string>();
+   f.FileSystem.SaveMetadata = (path, _) => { attemptedMetadata.Add(path); return false; };
+   f.Edit(WorkflowFixture.Source(1, 3), settle: false);
+   Check(f.View.ExportBackup.CanExecute(f.FileSystem), "A named ROM can be backed up while it has unsaved edits.");
+   f.View.ExportBackup.Execute(f.FileSystem);
+   f.Dispatch.Flush();
+   var incomplete = Path.Combine(directory, "synthetic_backup1__script_checkpoint.gba");
+   Check(attemptedMetadata.SequenceEqual(new[] { incomplete }) && messages.Count == 1 &&
+      f.Messages.Any(message => message.Contains("TOML")),
+      "A failed backup TOML write reports an incomplete backup and never writes source metadata.");
+   Check(f.Model.NextExportID == 1 && f.View.Undo.CanExecute(null), "A failed backup leaves numbering and source history ready for a retry.");
+   f.FileSystem.SaveMetadata = saveMetadata;
+   f.Edit(WorkflowFixture.Source(1, 4), settle: false);
+   f.View.ExportBackup.Execute(f.FileSystem);
+   f.Dispatch.Flush();
+   var retry = Path.Combine(directory, "synthetic_backup2__script_checkpoint.gba");
+   Check(File.ReadAllBytes(incomplete)[WorkflowFixture.Root + 4] == 3 && File.ReadAllBytes(retry)[WorkflowFixture.Root + 4] == 4 &&
+      File.Exists(Path.ChangeExtension(retry, ".toml")) && messages.Count == 2,
+      "Retry produces a complete new pair without overwriting the incomplete ROM.");
+   f.FileSystem.Save = _ => false;
+   f.FileSystem.SaveMetadata = (path, _) => { attemptedMetadata.Add(path); return false; };
+   f.View.ExportBackup.Execute(f.FileSystem);
+   Check(attemptedMetadata.Count == 1 && messages.Count == 2 && f.Model.NextExportID == 3,
+      "A failed ROM write never attempts TOML, advances numbering or announces success.");
+}
+using (var f = new WorkflowFixture()) {
+   var model = f.State();
+   var duplicate = f.View.CreateDuplicate();
+   duplicate.Goto.Execute(WorkflowFixture.Root);
+   duplicate.Tools.CodeTool.Mode = f.Tool.Mode;
+   duplicate.Tools.CodeTool.IsSelected = true;
+   f.Dispatch.Flush();
+   var draft = "setvar MissingAlias 1\nend";
+   duplicate.Tools.CodeTool.Contents[0].Editor.Content = draft;
+   Check(duplicate.Tools.CodeTool.HasPendingScriptChanges, "A related editor tab has pending source before Export Backup.");
+   var owner = new HavenSoft.HexManiac.Core.ViewModels.EditorViewModel(f.FileSystem, f.Dispatch) { duplicate, f.View };
+   f.FileSystem.RequestText = (_, _) => "rejected";
+   owner.ExportBackup.Execute(null);
+   Check(f.Saves == 0 && model.EqualsModel(f) && duplicate.Tools.CodeTool.Contents[0].Content == draft &&
+      duplicate.Tools.CodeTool.HasUncompiledScriptChanges && owner.ErrorMessage.Contains("backing up"),
+      "Export Backup blocks on a related tab's rejected draft and preserves the draft and source.");
+   duplicate.Undo.Execute(null); f.Dispatch.Flush();
+   Check(!owner.ShowError && !duplicate.Tools.CodeTool.HasUncompiledScriptChanges,
+      "Resolving the related draft clears its backup error.");
+}
 Console.WriteLine($"CHECKS_PASSED:{checks}");

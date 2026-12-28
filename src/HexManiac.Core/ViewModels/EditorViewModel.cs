@@ -551,7 +551,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          selectAll = CreateWrapperForSelected(tab => tab.SelectAll, true);
          save = CreateWrapperForSelected(tab => tab.Save);
          saveAs = CreateWrapperForSelected(tab => tab.SaveAs);
-         exportBackup = CreateWrapperForSelected(tab => tab.ExportBackup);
+         exportBackup = CreateWrapperForSelected(tab => tab.ExportBackup, execute: ExportSelectedBackup);
          close = CreateWrapperForSelected(tab => tab.Close);
          undo = CreateWrapperForSelected(tab => tab.Undo, true);
          redo = CreateWrapperForSelected(tab => tab.Redo, true);
@@ -825,9 +825,9 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          find.CanExecute = CanAlwaysExecute;
          find.Execute = arg => FindExecuted((string)arg);
 
-         findPrevious.CanExecute = arg => recentFindResults.Any(pair => pair.tab == GetFindViewPort(SelectedTab));
+         findPrevious.CanExecute = arg => recentFindResults.Any(pair => pair.tab == GetRomViewPort(SelectedTab));
          findPrevious.Execute = arg => {
-            var selectedViewPort = GetFindViewPort(SelectedTab);
+            var selectedViewPort = GetRomViewPort(SelectedTab);
             int attemptCount = 0;
             while (attemptCount < recentFindResults.Length) {
                attemptCount++;
@@ -843,7 +843,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
 
          findNext.CanExecute = findPrevious.CanExecute;
          findNext.Execute = arg => {
-            var selectedViewPort = GetFindViewPort(SelectedTab);
+            var selectedViewPort = GetRomViewPort(SelectedTab);
             int attemptCount = 0;
             while (attemptCount < recentFindResults.Length) {
                attemptCount++;
@@ -861,7 +861,7 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          showFind.Execute = arg => FindControlVisible = (bool)(arg ?? !FindControlVisible);
       }
 
-      private static IViewPort GetFindViewPort(ITabContent tab) => tab is MapEditorViewModel map ? map.ViewPort : tab as IViewPort;
+      private static IViewPort GetRomViewPort(ITabContent tab) => tab is MapEditorViewModel map ? map.ViewPort : tab as IViewPort;
 
       private void SelectFindViewPort(IViewPort viewPort) {
          var index = tabs.IndexOf(viewPort);
@@ -1118,7 +1118,17 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          return true;
       }
 
-      private StubCommand CreateWrapperForSelected(Func<ITabContent, ICommand> commandGetter, bool preventIfScreenBlocked = false) {
+      private void ExportSelectedBackup(ITabContent tab, ICommand command) {
+         if (GetRomViewPort(tab) is not ViewPort source) {
+            command.Execute(fileSystem);
+            return;
+         }
+         var relatedViews = tabs.Select(GetRomViewPort).OfType<ViewPort>().Where(view => ReferenceEquals(view.Model, source.Model));
+         var path = source.ExportBackupExecuted(fileSystem, relatedViews, AcceptError);
+         if (path != null) InformationMessage = $"Backup saved: {path}";
+      }
+
+      private StubCommand CreateWrapperForSelected(Func<ITabContent, ICommand> commandGetter, bool preventIfScreenBlocked = false, Action<ITabContent, ICommand> execute = null) {
          var command = new StubCommand {
             CanExecute = arg => {
                if (SelectedIndex < 0) return false;
@@ -1131,6 +1141,10 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
                var tab = tabs[SelectedIndex];
                var innerCommand = commandGetter(tab);
                if (innerCommand == null) return;
+               if (execute != null) {
+                  execute(tab, innerCommand);
+                  return;
+               }
 
                // special case: for save/save as, remove the file listener
                // otherwise the filesystem will notify us of our own change
@@ -1169,8 +1183,8 @@ namespace HavenSoft.HexManiac.Core.ViewModels {
          if (search == null) search = findText;
          var results = new List<(IViewPort, int start, int end)>();
 
-         var selectedViewPort = GetFindViewPort(SelectedTab);
-         var searchViewPorts = searchAllFiles ? tabs.Select(GetFindViewPort) : new[] { selectedViewPort };
+         var selectedViewPort = GetRomViewPort(SelectedTab);
+         var searchViewPorts = searchAllFiles ? tabs.Select(GetRomViewPort) : new[] { selectedViewPort };
          var searchedModels = new HashSet<IDataModel>();
          foreach (var viewPort in searchViewPorts) {
             if (viewPort == null) continue;

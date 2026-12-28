@@ -4078,3 +4078,13 @@ Release follow-up: Preserve Find on viewports that do not expose a model, as cov
 | tests/MacPackaging/notarization-1.0.8-verification.json | 1 | Record the source, notarization, public download, and live updater verification. |
 
 Release verification: PRs 24 and 25 merged. The corrected Find source passed all 91 Mac groups with 25,444 assertions. Upstream unit and integration tests passed 1,670 and 26 cases respectively, with zero failures and optional ROM cases skipped. The signed candidate passed 871 lifecycle, 64 Find, and 18 bundle metadata assertions. Apple's accepted ticket, strict signature, Gatekeeper, and the checksum were verified on the public download. The released 1.0.7 updater detects 1.0.8.
+
+## 288 — Include pending edits in Export Backup and require both files
+
+| File Name | Line | Summary |
+| --- | --- | --- |
+| src/HexManiac.Core/ViewModels/ViewPort.cs | 702 | Settle script source and report success only after writing the backup ROM and TOML, without saving the source files. |
+| src/HexManiac.Core/ViewModels/EditorViewModel.cs | 1121 | Include pending drafts from editor tabs that share the selected ROM. |
+| tests/ScriptWorkflowSafety/Program.cs | 264 | Cover pending and rejected drafts, ROM and TOML write failures, collision-safe retry, and source preservation. |
+
+Validation: The new regression reproduced stale backup bytes before the fix. ScriptWorkflowSafety and SaveSafety passed 629 focused assertions. An incomplete ROM stays at its reported backup path, and another export skips the occupied name. Existing projects require no migration.

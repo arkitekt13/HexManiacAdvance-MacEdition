@@ -695,6 +695,8 @@
                </Button>
             </Grid>
             <local:AngleButton Direction="Out" Margin="5" Content="View Table in Data Tab" DataContext="{Binding PrimaryMap}" Command="{res:MethodCommand GotoData}" />
+            <Button Content="3D Preview (Experimental)" Click="OpenMapPreview" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Margin="5,0,5,5" ToolTip.Tip="Preview FireRed 1.0 maps with ROM artwork" />
             <Menu Margin="0,0,0,5" HorizontalAlignment="Center">
                <local:AngleMenuItem Header="Export Image" Direction="Out" Padding="20,2">
                   <MenuItem Header="This Map">

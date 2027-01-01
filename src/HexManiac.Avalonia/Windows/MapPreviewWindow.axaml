@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HavenSoft.HexManiac.AvaloniaUI.Windows.MapPreviewWindow"
+        Title="3D Map Preview · Experimental" Width="980" Height="780"
+        MinWidth="740" MinHeight="480" WindowStartupLocation="CenterOwner"
+        Background="#111C34" Foreground="#EFF5FF">
+   <Grid RowDefinitions="Auto,*,Auto">
+      <Grid Margin="18,12" ColumnDefinitions="*,Auto">
+         <StackPanel VerticalAlignment="Center">
+            <TextBlock Name="MapName" FontSize="17" FontWeight="SemiBold" Foreground="#EFF5FF"/>
+            <TextBlock Name="Counts" FontSize="12" Foreground="#B6CCE3"/>
+         </StackPanel>
+         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14">
+            <CheckBox Name="Actors" Content="NPCs" Foreground="#EFF5FF" IsChecked="True"/>
+            <CheckBox Name="Original" Content="Original" Foreground="#EFF5FF"/>
+            <Button Background="#30527A" Foreground="White" Name="Refresh" Content="Refresh" VerticalAlignment="Center" Padding="14,6"/>
+         </StackPanel>
+      </Grid>
+      <Border Grid.Row="1" Background="#18295A" ClipToBounds="True">
+         <Grid Name="Viewport" Background="Transparent">
+            <Image Name="View" Stretch="Fill" Cursor="Hand"/>
+            <TextBlock Name="ErrorText" Foreground="#FFE6B2" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520"/>
+         </Grid>
+      </Border>
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto,*,Auto,Auto" Margin="18,10">
+         <TextBlock Text="Tilt" VerticalAlignment="Center" Foreground="#EFF5FF"/>
+         <Slider Grid.Column="1" Name="Tilt" Minimum="0" Maximum="65" Margin="10,0"/>
+         <TextBlock Grid.Column="2" Name="Degrees" VerticalAlignment="Center" Width="48" Foreground="#EFF5FF"/>
+         <TextBlock Grid.Column="3" Text="Zoom" VerticalAlignment="Center" Foreground="#EFF5FF"/>
+         <Slider Grid.Column="4" Name="Zoom" Minimum="0.5" Maximum="5" Value="1" Margin="10,0"/>
+         <TextBlock Grid.Column="5" Text="Drag to pan · Scroll to zoom" VerticalAlignment="Center"
+                    Foreground="#B6CCE3" Margin="8,0,18,0" FontSize="12"/>
+         <Button Background="#30527A" Foreground="White" Grid.Column="6" Name="Reset" Content="Reset" Padding="14,6" VerticalAlignment="Center"/>
+      </Grid>
+   </Grid>
+</Window>

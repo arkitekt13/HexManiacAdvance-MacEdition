@@ -48,6 +48,16 @@ public partial class MapTab : UserControl {
 
    public event EventHandler FocusElement;
 
+   private MapPreviewWindow preview;
+
+   private void OpenMapPreview(object sender, RoutedEventArgs e) {
+      if (preview != null) { preview.Activate(); return; }
+      if (TopLevel.GetTopLevel(this) is not Window owner || ViewModel == null) return;
+      preview = new MapPreviewWindow(() => ViewModel?.PrimaryMap);
+      preview.Closed += (_, _) => preview = null;
+      preview.Show(owner);
+   }
+
    public MapTab() {
       InitializeComponent();
       hoverPreview = new MapHoverPreview(MapView, HoverPreviewLayer);
@@ -64,6 +74,7 @@ public partial class MapTab : UserControl {
          Focus();
       };
       DetachedFromVisualTree += (sender, e) => {
+         preview?.Close();
          blocksetRefreshGeneration++;
          ResetTransientKeys(subscribed);
          if (keyboardWindow != null) keyboardWindow.Deactivated -= HandleWindowDeactivated;
